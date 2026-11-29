@@ -1,0 +1,8 @@
+NB806 Cableado · app instalable sin internet
+
+nb806/        → contenido que se sube a GitHub (todo lo que hay DENTRO de esta carpeta).
+Code.gs       → código para Extensiones › Apps Script de la hoja «NB806 Cableado · datos app».
+                No lo subas a GitHub.
+datos_iniciales.csv → copia de los datos que ya teníais (ya están cargados en la hoja de Google).
+
+Los datos de la base van cifrados: sin la clave de la obra no se pueden leer aunque el repositorio sea público.
