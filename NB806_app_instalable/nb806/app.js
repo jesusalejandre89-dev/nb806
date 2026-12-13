@@ -215,7 +215,7 @@ function roomEqs(r){const base=(eqByRoom[r]||[]).filter(k=>!S.ubic[k]||S.ubic[k]
 const pill=p=>p?`<span class="pill ${p[1]}">${esc(p[0])}</span>`:'';
 
 /* ---------- navegación ---------- */
-const TABS=[['equipos','Equipos'],['ias','IAS'],['tests','Pruebas'],['docs','Docs'],['obs','Notas'],['rotulos','Rótulos'],['changes','Cambios']];const BTABS=['equipos','ias','tests','docs'];
+const TABS=[['equipos','Inicio'],['ias','IAS'],['tests','Pruebas'],['docs','Docs'],['obs','Notas'],['rotulos','Rótulos'],['changes','Cambios']];const BTABS=['equipos','ias','tests','docs'];
 let stack=[{v:'equipos'}];
 const main=$('#main');
 let HIST=true;
@@ -255,7 +255,12 @@ const ICON={
   changes:'<path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13 7l4 4"/>',
   tests:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l2.8 2.8L16.5 9"/>',
   docs:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>',
-  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'};
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  inst:'<circle cx="12" cy="13" r="8"/><path d="M12 13l4-4M12 5V3"/>',
+  tank:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 13c3-2 5 2 8 0s5-2 8 0"/>',
+  link:'<path d="M9 15l6-6"/><path d="M10 6l1-1a4 4 0 0 1 6 6l-1 1M14 18l-1 1a4 4 0 0 1-6-6l1-1"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'};
 const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 function renderTabs(){
   const cur=tabOf(stack[stack.length-1].v);
@@ -263,10 +268,10 @@ function renderTabs(){
   const n=Object.keys(S.bajas).length+Object.keys(S.altas).length+S.coments.length+Object.keys(S.venas).length+Object.keys(S.ubic).length;
   $('#tabs').innerHTML=TABS.map(([id,l])=>`<button class="tab" data-tab="${id}" ${cur===id?'aria-current="page"':''}>${l}${badge(id,n)}</button>`).join('');
   const nb=(np?1:0)+(n?1:0);
-  $('#bnav').innerHTML=`<button class="bk" data-back ${stack.length>1?'':'disabled'} aria-label="Volver">${ico('back')}Atrás</button>`+TABS.filter(([id])=>BTABS.includes(id)).map(([id,l])=>`<button data-tab="${id}" ${cur===id?'aria-current="page"':''}>${ico(id)}${l}</button>`).join('')+`<button data-menu aria-label="Menú">${ico('menu')}Menú${nb?'<span class="n">•</span>':''}</button>`;
+  $('#bnav').innerHTML=`<button class="bk" data-back ${stack.length>1?'':'disabled'} aria-label="Volver">${ico('back')}Atrás</button>`+TABS.filter(([id])=>BTABS.includes(id)).map(([id,l])=>`<button data-tab="${id}" ${cur===id?'aria-current="page"':''}>${ico(id==='equipos'?'home':id)}${l}</button>`).join('')+`<button data-menu aria-label="Menú">${ico('menu')}Menú${nb?'<span class="n">•</span>':''}</button>`;
   $('#hmenu').innerHTML=ico('menu')+(nb?'<span class="dot"></span>':'');
   const sub={equipos:[['decks','Cubiertas'],['panels','Cuadros'],['entre','Cables entre equipos'],['inst','Instrumentación'],['tanks','Mímico de tanques']],ias:[['iol','IO list Rev11']],tests:[['systems','Sistemas']]};
-  $('#drawer').innerHTML=`<div class="dhead"><b>NB806</b><button class="hbtn" data-dclose aria-label="Cerrar menú">✕</button></div>`+TABS.map(([id,l])=>`<button class="ditem ${cur===id?'on':''}" data-tab="${id}">${ico(id)}<span>${l}</span>${badge(id,n)}</button>${(sub[id]||[]).map(([v,sl])=>`<button class="ditem sub" data-dgo="${v}">${sl}</button>`).join('')}`).join('');
+  $('#drawer').innerHTML=`<div class="dhead"><b>NB806</b><button class="hbtn" data-dclose aria-label="Cerrar menú">✕</button></div>`+TABS.map(([id,l])=>`<button class="ditem ${cur===id?'on':''}" data-tab="${id}">${ico(id==='equipos'?'home':id)}<span>${l}</span>${badge(id,n)}</button>${(sub[id]||[]).map(([v,sl])=>`<button class="ditem sub" data-dgo="${v}">${sl}</button>`).join('')}`).join('');
   $('#hback').hidden=stack.length<2;
 }
 const tabClick=e=>{if(e.target.closest('[data-menu]'))return openDrawer();const b=e.target.closest('[data-tab],[data-back]');if(!b)return;if(b.hasAttribute('data-back'))return back();go({v:b.dataset.tab},true)};
@@ -284,7 +289,7 @@ function label(v){
     case 'decks':return 'Cubiertas';case 'deck':return D.decks[v.id];case 'room':return v.id;
     case 'eq':return eqName(v.id);case 'cable':return v.id;case 'sig':return D.sig[v.id][5];
     case 'mod':return v.id;case 'ias':return 'IAS';case 'cab':return v.id.replace('CABINET','Armario');
-    case 'panels':return 'Cuadros';case 'panel':return v.id;case 'equipos':return 'Equipos';case 'entre':return 'Cables entre equipos';case 'find':return 'Búsqueda';case 'obs':return 'Observaciones';case 'iol':return 'IO list Rev11';case 'iorow':return (IOLREF[v.id]||[])[2]||('COD '+v.id);case 'rotulos':return v.id==='cfg'?'Medidas de rótulos':'Rótulos';case 'inst':return 'Instrumentación';case 'instg':return v.id==='__rev'?'A revisar':v.id==='__x'?'Solo en la base':capT(v.id);case 'ins':return (INST[+v.id]||[])[3]||'Instrumento';case 'changes':return 'Cambios';case 'tests':return 'Pruebas';case 'systems':return 'Sistemas';case 'sys':return sysName(v.id);case 'sysg':return v.id.split('|')[1];case 'tanks':return 'Mímico';case 'tank':return v.id;case 'docs':return 'Documentación';case 'dsys':return (CATSYS[v.id]||{}).nombre||'Sistema';case 'doc':return (CATDOC[v.id]||{}).titulo||'Documento';
+    case 'panels':return 'Cuadros';case 'panel':return v.id;case 'equipos':return 'Inicio';case 'entre':return 'Cables entre equipos';case 'find':return 'Búsqueda';case 'obs':return 'Observaciones';case 'iol':return 'IO list Rev11';case 'iorow':return (IOLREF[v.id]||[])[2]||('COD '+v.id);case 'rotulos':return v.id==='cfg'?'Medidas de rótulos':'Rótulos';case 'inst':return 'Instrumentación';case 'instg':return v.id==='__rev'?'A revisar':v.id==='__x'?'Solo en la base':capT(v.id);case 'ins':return (INST[+v.id]||[])[3]||'Instrumento';case 'changes':return 'Cambios';case 'tests':return 'Pruebas';case 'systems':return 'Sistemas';case 'sys':return sysName(v.id);case 'sysg':return v.id.split('|')[1];case 'tanks':return 'Mímico';case 'tank':return v.id;case 'docs':return 'Documentación';case 'dsys':return (CATSYS[v.id]||{}).nombre||'Sistema';case 'doc':return (CATDOC[v.id]||{}).titulo||'Documento';
   }return ''
 }
 function crumbs(){
@@ -687,16 +692,30 @@ function vObs(){
   <section class="card">${rows.length?`<div class="list">${rows.map(x=>`<button class="row obsrow" ${x.g?`data-go="${esc(x.g)}"`:''}><div class="main"><div class="ttl"><span class="pill">${esc(x.ty)}</span> ${x.src==='prueba'?pill(x.est==='ok'?['Probado OK','ok']:['Fallo','bad']):x.src==='nota'?pill(['Comentario','acc']):pill(['Rótulo pendiente','warn'])} <span class="${/Cable|Señal|IO list/.test(x.ty)?'mono':''}">${esc(x.ti)}</span></div>${x.sub?`<div class="meta">${esc(x.sub)}</div>`:''}<div class="otx">${esc(x.txt)}</div><div class="meta">${esc(who(x.by))} · ${when(x.at)}${x.pend?' · <b>pendiente de subir</b>':''}</div></div>${x.g?chev:''}</button>`).join('')}</div>`:`<div class="empty">${all.length?'Nada coincide con el filtro.':'Todavía no hay observaciones. Se añaden en la ficha de cualquier prueba (campo Observación) o con «Añadir comentario».'}</div>`}</section>`;
 }
 function vEquipos(){
+  const T=(f,d='')=>{try{return f()}catch(e){return d}};
   const ps=Object.keys(D.pan);const nc=ps.reduce((s,t)=>s+(D.cir[t]||[]).length,0);
   const all=allInst();const ist=instStats(all);const ek=instEqKeys(all);
-  return `<div class="head"><h1>Equipos</h1><div class="sub">Consulta por familias de equipos.</div></div>
-  <div class="tiles">
-   <button class="tile" data-go="decks|"><div><div class="lvl">UBICACIÓN</div><div class="nm">Cubiertas</div></div><div class="ct">${Object.keys(roomsByDeck).length} cubiertas · ${Object.keys(D.rooms).length} salas</div></button>
-   <button class="tile" data-go="tanks|"><div><div class="lvl">MÍMICO</div><div class="nm">Tanques y pocetes</div></div><div class="ct">${TK.tanks.length} tanques · ${pocKeys().length} pocetes</div></button>
-   <button class="tile" data-go="panels|"><div><div class="lvl">DISTRIBUCIÓN</div><div class="nm">Cuadros</div></div><div class="ct">${ps.length} cuadros · ${nc} circuitos</div></button>
-   <button class="tile" data-go="entre||"><div><div class="lvl">BUSCADOR</div><div class="nm">Cables entre equipos</div></div><div class="ct">Elige dos equipos y ve todos los cables que los unen</div></button>
-   <button class="tile" data-go="inst|"><div><div class="lvl">LISTA REV2</div><div class="nm">Instrumentación</div></div><div><div class="ct">${INST.length} instrumentos · ${ist.diff+ist.none} a revisar</div>${statBar(eqStats(ek))}</div></button>
-  </div>`;
+  const sigAll=[];D.sig.forEach((s,i)=>{if(!isSpare(s))sigAll.push(i)});
+  const nObs=T(()=>obsItems().length,0),nRot=rotPend().length;
+  const nCh=Object.keys(S.bajas).length+Object.keys(S.altas).length+S.coments.length+Object.keys(S.venas).length+Object.keys(S.ubic).length;
+  const dst=CAT?docStatus():null;const pr=T(()=>iolStats(iolIdx('pr')),null);
+  const tiles=[
+   ['decks|','decks','Cubiertas',`${Object.keys(roomsByDeck).length} cubiertas · ${Object.keys(D.rooms).length} salas`],
+   ['tanks|','tank','Tanques y pocetes',`${TK.tanks.length} tanques · ${T(()=>pocKeys().length,0)} pocetes`,T(()=>statBar(eqStats(pocKeys())))],
+   ['panels|','panels','Cuadros',`${ps.length} cuadros · ${nc} circuitos`],
+   ['entre||','link','Cables entre equipos','Todos los cables entre dos equipos'],
+   ['inst|','inst','Instrumentación',`${INST.length} instrumentos · ${ist.diff+ist.none} a revisar`,statBar(eqStats(ek))],
+   ['ias|','ias','IAS · tarjetas',`${Object.keys(modsByCab).length} ubicaciones · ${D.sig.length} canales`,statBar(sigStats(sigAll))],
+   ['iol|','list','IO list Rev11',pr?`Proelsur ${pr.n} · ✓ ${pr.ok}${pr.f?` · ✗ ${pr.f}`:''}`:'Señales por sistema',pr?statBar(pr):''],
+   ['tests|','tests','Pruebas','Avance por sistema y tipo'],
+   ['docs|','docs','Documentación',CAT?`${dst.tot} documentos · ${dst.have} en el móvil`:'Importa la carpeta MASTER'],
+   ['obs|','obs','Notas',`${nObs} observaciones`],
+   ['rotulos|','rotulos','Rótulos',nRot?`${nRot} pendientes`:'Sin pendientes',null,nRot],
+   ['changes|','changes','Cambios',nCh?`${nCh} registros`:'Sin cambios',null,0]];
+  const rec=[...RDOCS.filter(id=>CATDOC[id]).slice(0,3).map(id=>({g:`doc|${id}`,k:'PDF',t:CATDOC[id].titulo,pdf:id})),...RECENT.slice(0,5).map(r=>({g:r.g,k:r.k,t:r.t}))].slice(0,6);
+  return `<div class="head"><h1>Inicio</h1><div class="sub">Cable list, IAS, pruebas y documentación del barco, sin necesidad de red.</div></div>
+  ${rec.length?`<div class="hrec">${rec.map(r=>`<button class="hrecb" ${r.pdf&&dHave(r.pdf)?`data-dopen="${r.pdf}"`:`data-go="${esc(r.g)}"`}><span class="k">${esc(r.k)}</span><span class="t">${esc(r.t)}</span></button>`).join('')}</div>`:''}
+  <div class="hub">${tiles.map(([g,ic,nm,ct,bar,badge])=>`<button class="htile" data-go="${g}"><span class="hico">${ico(ic)}${badge?`<span class="hbadge">${badge}</span>`:''}</span><span class="hnm">${nm}</span><span class="hct">${ct}</span>${bar?`<span class="hbar">${bar}</span>`:''}</button>`).join('')}</div>`;
 }
 let instFilter='';
 function vInst(){
@@ -987,6 +1006,7 @@ function render(){
       case 'mod':html=vMod(v.id);break;case 'ias':html=vIas();break;case 'cab':html=vCab(v.id);break;
       case 'panels':html=vPanels();break;case 'equipos':html=vEquipos();break;case 'entre':html=vEntre(v.id);break;case 'find':html=vFind(v.id);break;case 'obs':html=vObs();break;case 'iol':html=vIol();break;case 'iorow':html=vIoRow(v.id);break;case 'rotulos':html=v.id==='cfg'?vRotCfg():vRotulos(v.id);break;case 'inst':html=vInst();break;case 'instg':html=vInstG(v.id);break;case 'ins':html=vIns(v.id);break;case 'panel':html=vPanel(v.id);break;case 'changes':html=vChanges();break;case 'tests':html=vTests();break;case 'systems':html=vSystems();break;case 'sys':html=vSys(v.id);break;case 'sysg':html=vSysG(v.id);break;case 'tanks':html=vTanks(v.id);break;case 'tank':html=vTank(v.id);break;case 'docs':html=vDocs();break;case 'dsys':html=vDsys(v.id);break;case 'doc':html=vDoc(v.id);break;
     }
+    if(v.v==='ins')html=insWithPid(v.id,html);else if(v.v==='sig')html+=pidForTag((D.sig[v.id]||[])[5]);else if(v.v==='iorow')html+=pidForTag((IOLREF[v.id]||[])[2]);
   }catch(e){html=`<div class="banner bad">No se ha podido mostrar esta pantalla (${esc(e.message)}).</div>`}
   main.innerHTML=crumbs()+html;
   const mw=$('#mimwrap');if(mw){const g=mw.dataset.hl&&mw.querySelector('.hl');if(g){const sc=mw.querySelector('svg').clientWidth/SW;mw.scrollLeft=Math.max(0,(+g.dataset.x)*sc-mw.clientWidth/2)}}
@@ -1204,7 +1224,7 @@ function vFind(q){
 /* ---------- documentación del barco (catálogo + PDF en el móvil, sin red) ---------- */
 /* Los PDF y el catálogo se importan desde el almacenamiento del móvil a la memoria privada de la app (OPFS).
    No se publican: no están en GitHub. Cada PDF se guarda como docs/<id>.pdf; el índice de lo guardado va en localStorage. */
-let CAT=null,CATDOC={},CATSYS={},CAB2DOC={},EQ2SYS={},IO2DOC={},docF='',docImp=null,docDelArm=false;
+let docFil='',CAT=null,CATDOC={},CATSYS={},CAB2DOC={},EQ2SYS={},IO2DOC={},docF='',docImp=null,docDelArm=false;
 let DSTORE=LS.get('nb806_docs',{});
 const opfs=()=>navigator.storage&&navigator.storage.getDirectory?navigator.storage.getDirectory():Promise.reject(new Error('Este navegador no permite guardar archivos'));
 async function opfsDir(n){return (await opfs()).getDirectoryHandle(n,{create:true})}
@@ -1258,8 +1278,11 @@ function vDocs(){
   const list=CAT.sistemas.filter(s=>!q||norm([s.id,s.nombre,s.alias,s.sumin,s.sfi,...s.docs.map(d=>d.titulo+' '+d.num)].join(' ')).includes(q));
   return `<div class="head"><h1>Documentación</h1><div class="sub">${CAT.sistemas.length} sistemas · ${st.tot} documentos · en el móvil ${st.have}/${st.tot} (${fmtMB(st.bytes)}) · catálogo ${esc(CAT.version)}</div></div>
   ${st.have<st.tot?`<div class="banner info">Faltan ${st.tot-st.have} PDF por importar. Puedes importar la carpeta completa otra vez: los que ya están no se vuelven a copiar.</div>`:''}
-  <input id="docf" class="filter" placeholder="Filtrar sistemas: lastre, MSB, Uptime, 802, arrancador…" value="${esc(docF)}">
-  <section class="card"><div class="list">${list.map(s=>{const n=sysCount(s);return `<button class="row" data-go="dsys|${esc(s.id)}"><div class="main"><div class="ttl">${s.num.length===3?`<span class="mono">${s.num}</span> · `:''}${esc(s.nombre)}</div><div class="meta">${esc(s.sumin)} · ${s.n_docs} doc. · ${n===s.n_docs?'✓ en el móvil':n?`${n}/${s.n_docs} en el móvil`:'sin importar'}</div></div>${chev}</button>`}).join('')||'<div class="empty">Ningún sistema coincide.</div>'}</div></section>
+  ${RDOCS.filter(id=>CATDOC[id]).length?`<section class="card" style="margin-bottom:12px"><h2>Abiertos hace poco</h2><div class="list">${RDOCS.filter(id=>CATDOC[id]).slice(0,4).map(id=>docRow(CATDOC[id],{sys:true})).join('')}</div></section>`:''}
+  <input id="docf" class="filter" placeholder="Filtrar: lastre, MSB, Uptime, 802, arrancador…" value="${esc(docF)}">
+  <div class="chips">${[['','Todos'],['pro','Proelsur'],['pdf','En el móvil'],['pid','P&ID']].map(([k,l])=>`<button class="chipbtn ${docFil===k?'on':''}" data-dfil="${k}">${l}</button>`).join('')}</div>
+  ${docFil==='pid'?`<section class="card"><div class="list">${Object.values(CATDOC).filter(d=>d.pid&&(!q||norm(d.titulo+' '+d.num).includes(q))).sort((a,b)=>a.num.localeCompare(b.num)).map(d=>docRow(d,{n:insOfPid(d.pid).length?insOfPid(d.pid).length+' instrumentos':''})).join('')}</div></section>`:
+  `<section class="card"><div class="list">${list.filter(s=>docFil!=='pro'||/proelsur/i.test(s.sumin+s.id)).filter(s=>docFil!=='pdf'||sysCount(s)).map(s=>{const n=sysCount(s);return `<button class="row" data-go="dsys|${esc(s.id)}"><div class="main"><div class="ttl">${s.num.length===3?`<span class="mono">${s.num}</span> · `:''}${esc(s.nombre)}</div><div class="meta">${esc(s.sumin)} · ${s.n_docs} doc. · ${n===s.n_docs?'✓ en el móvil':n?`${n}/${s.n_docs} en el móvil`:'sin importar'}</div></div>${chev}</button>`}).join('')||'<div class="empty">Ningún sistema coincide.</div>'}</div></section>`}
   <section class="card" style="margin-top:12px"><h2>Importar o actualizar</h2><p class="note">Para una revisión nueva: mete el PDF en su carpeta del PC junto con el catálogo actualizado, cópialos al móvil e impórtalos. Solo se copian los archivos nuevos o cambiados.</p>${impButtons()}<div id="docprog"></div>
   ${st.orphan?`<p class="note" style="margin-top:8px">${st.orphan} PDF guardados ya no están en el catálogo (revisiones sustituidas).</p><div class="actions"><button class="btn" data-dact="orphans">Borrar los que sobran</button></div>`:''}
   <div class="actions" style="margin-top:10px"><button class="btn danger" data-dact="wipe">${docDelArm?'Pulsa otra vez para borrar todo':'Borrar documentación del móvil'}</button></div></section>`;
@@ -1271,7 +1294,7 @@ function vDsys(id){
   const vig=s.docs.filter(d=>d.estado==='vigente'),old=s.docs.filter(d=>d.estado!=='vigente');
   const eqs=(s.eq||[]).filter(k=>D.eq[k]);const ioN=s.n_io;
   return `<div class="head"><h1>${esc(s.nombre)}</h1><div class="sub">${s.num.length===3?`<span class="mono">${s.num}</span> · `:''}${esc(s.sumin)} · ${esc(s.alias||'')}</div></div>
-  <section class="card"><h2>Resumen</h2><p style="margin:0">${esc(s.resumen)}</p>
+  <section class="card"><h2>En qué consiste</h2><p style="margin:0 0 10px">${esc(s.resumen)}</p><h2>Claves</h2><ol class="claves">${(s.claves||[]).filter(x=>x&&x!=='—').map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
    <div class="chips" style="margin:10px 0 0">${eqs.length?`<span class="chip">${eqs.length} equipos en la cable list</span>`:''}${s.n_cab?`<span class="chip">${s.n_cab} cables</span>`:''}${ioN?`<button class="chipbtn" data-dact="iol|${esc(s.io[0])}">${ioN} señales en la IO list ›</button>`:''}<span class="chip">${s.hojas} hojas</span></div></section>
   <section class="card" style="margin-top:12px"><h2>Documentos vigentes · ${vig.length}</h2><div class="list">${vig.map(d=>docRow(d)).join('')||'<div class="empty">Ninguno.</div>'}</div></section>
   ${old.length?`<section class="card" style="margin-top:12px"><h2>Revisiones anteriores y obsoletos · ${old.length}</h2><div class="list">${old.map(d=>docRow(d)).join('')}</div></section>`:''}
@@ -1287,6 +1310,7 @@ function vDoc(id){
    <section class="card"><h2>Resumen</h2><p style="margin:0">${esc(d.resumen||'—')}</p></section>
    <section class="card"><h2>Ficha</h2><dl class="kv"><dt>Sistema</dt><dd><button class="lnk" style="font-family:inherit" data-go="dsys|${esc(s.id)}">${esc(s.nombre)}</button></dd><dt>Suministrador</dt><dd>${esc(s.sumin)}</dd><dt>Formato</dt><dd>${({texto:'Texto buscable',vectorial:'Plano vectorial (texto como dibujo)',imagen:'Escaneado / imagen',parcial:'Texto en parte de las hojas'})[d.q]}</dd><dt>Archivo</dt><dd class="mono" style="overflow-wrap:anywhere;font-size:12.5px">${esc(d.ruta)}</dd>${twins.length?`<dt>Copias</dt><dd>${twins.map(x=>`<button class="lnk" data-go="doc|${x.id}">${esc(CATSYS[x.sys].nombre)}</button>`).join(', ')}</dd>`:''}</dl></section>
    ${cab.length?`<section class="card full"><h2>Cables de la cable list que aparecen · ${cab.length}</h2><div class="chips" style="margin:0">${cab.map(t=>`<button class="chipbtn mono" data-go="cable|${esc(t)}">${esc(t)}</button>`).join('')}</div></section>`:''}
+   ${d.pid&&insOfPid(d.pid).length?`<section class="card full"><h2>Instrumentos en este plano · ${insOfPid(d.pid).length}</h2><div class="list">${insOfPid(d.pid).map(([r,i])=>`<button class="row" data-go="ins|${i}"><div class="main"><div class="ttl mono">${esc(r[3])}</div><div class="meta">${esc(r[5])} · ${esc(r[6])}</div></div>${chev}</button>`).join('')}</div></section>`:''}
    ${(d.io||[]).length?`<section class="card full"><h2>Tags de la IO list · ${d.io.length}</h2><p class="note">Búscalos con el buscador de arriba.</p><div class="mono" style="font-size:12.5px;overflow-wrap:anywhere">${d.io.slice(0,300).map(esc).join(' · ')}${d.io.length>300?' …':''}</div></section>`:''}
   </div>`;
 }
@@ -1348,51 +1372,91 @@ main.addEventListener('input',e=>{if(e.target.id==='docf'){docF=e.target.value;c
 main.addEventListener('click',async e=>{
   const o=e.target.closest('[data-dopen]');if(o){e.stopPropagation();openPdf(o.dataset.dopen);return}
   const sh=e.target.closest('[data-dshare]');if(sh){const d=CATDOC[sh.dataset.dshare];try{const f=await opfsFile('docs',d.id+'.pdf');const file=new File([f],d.ruta.split('/').pop(),{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:d.titulo});else{const u=URL.createObjectURL(file);const a=document.createElement('a');a.href=u;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}}catch(err){if(err.name!=='AbortError')toast('No se ha podido abrir fuera de la app.',true)}return}
+  const df=e.target.closest('[data-dfil]');if(df){docFil=df.dataset.dfil;render();return}
   const a=e.target.closest('[data-dact]');if(!a)return;const [act,arg]=a.dataset.dact.split('|');
   if(act==='iol'){iolSet='all';iolQ=arg;go({v:'iol'});return}
   if(act==='orphans'){const d=await opfsDir('docs');let n=0;for(const id of Object.keys(DSTORE))if(!CATDOC[id]){try{await d.removeEntry(id+'.pdf')}catch(_){}delete DSTORE[id];n++}LS.set('nb806_docs',DSTORE);toast(n+' PDF borrados');render();return}
   if(act==='wipe'){if(!docDelArm){docDelArm=true;render();setTimeout(()=>{docDelArm=false;if(stack[stack.length-1].v==='docs')render()},4000);return}
     docDelArm=false;try{const r=await opfs();for(const n of ['docs','cat'])try{await r.removeEntry(n,{recursive:true})}catch(_){}}catch(_){}DSTORE={};LS.set('nb806_docs',DSTORE);CAT=null;CATDOC={};CATSYS={};for(let i=IDX.length-1;i>=0;i--)if(IDX[i].k==='Sistema'||IDX[i].k==='Documento')IDX.splice(i,1);toast('Documentación borrada del móvil');render()}
 });
-/* visor PDF (pdf.js, funciona sin red) */
-let PDFJS=null;const PV={doc:null,n:1,z:1,id:null,tok:0};
+/* visor PDF (pdf.js, sin red): arrastrar con un dedo, pellizcar para zoom, deslizar para cambiar de hoja, doble toque */
+let PDFJS=null;const PV={doc:null,n:1,z:1,id:null,tok:0};let PGMEM=LS.get('nb806_pg',{});let RDOCS=LS.get('nb806_rdocs',[]);if(!Array.isArray(RDOCS))RDOCS=[];
 async function pdfjsLib(){if(!PDFJS){PDFJS=await import('./lib/pdfjs/pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc='lib/pdfjs/pdf.worker.min.mjs'}return PDFJS}
+function pvClose(){const v=$('#pdfv');if(!v)return;v.hidden=true;document.body.style.overflow='';if(PV.doc){PV.doc.destroy();PV.doc=null}if(['docs','dsys','doc','equipos'].includes(stack[stack.length-1].v))render()}
+function pvGo(n){if(!PV.doc)return;n=Math.max(1,Math.min(PV.doc.numPages,n));if(n===PV.n)return;PV.n=n;PGMEM[PV.id]=n;LS.set('nb806_pg',PGMEM);PV.z=1;pvRender()}
 function pvEl(){let v=$('#pdfv');if(v)return v;v=document.createElement('div');v.id='pdfv';v.hidden=true;
-  v.innerHTML=`<div class="pvbar"><button class="btn" data-pv="close" aria-label="Cerrar">✕</button><div class="pvt" id="pvt"></div><button class="btn" data-pv="prev" aria-label="Hoja anterior">‹</button><input id="pvn" inputmode="numeric" aria-label="Hoja"><span id="pvN" class="note"></span><button class="btn" data-pv="next" aria-label="Hoja siguiente">›</button><button class="btn" data-pv="zo" aria-label="Alejar">−</button><button class="btn" data-pv="fit">Ajustar</button><button class="btn" data-pv="zi" aria-label="Acercar">+</button></div><div class="pvbody" id="pvb"><canvas id="pvc"></canvas><div id="pvmsg" class="note"></div></div>`;
+  v.innerHTML=`<div class="pvbar"><button class="btn" data-pv="close" aria-label="Cerrar">✕</button><div class="pvt" id="pvt"></div><div class="pvnav"><button class="btn" data-pv="prev" aria-label="Hoja anterior">‹</button><input id="pvn" inputmode="numeric" aria-label="Hoja"><span id="pvN" class="note"></span><button class="btn" data-pv="next" aria-label="Hoja siguiente">›</button></div><div class="pvzoom"><button class="btn" data-pv="zo" aria-label="Alejar">−</button><span id="pvz" class="note"></span><button class="btn" data-pv="zi" aria-label="Acercar">+</button><button class="btn" data-pv="fit" aria-label="Ajustar a pantalla">⤢</button></div></div><div class="pvbody" id="pvb"><div id="pvw"><canvas id="pvc"></canvas></div><div id="pvmsg" class="note"></div></div><div class="pvhint" id="pvhint">Pellizca para ampliar · arrastra para moverte · desliza para cambiar de hoja</div>`;
   document.body.appendChild(v);
-  v.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;const a=b.dataset.pv;
+  v.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;const a=b.dataset.pv;const bb=$('#pvb');
     if(a==='close'){if(history.state&&history.state.pv){history.back();return}pvClose();return}
-    if(a==='prev'&&PV.n>1){PV.n--;pvRender()}if(a==='next'&&PV.doc&&PV.n<PV.doc.numPages){PV.n++;pvRender()}
-    if(a==='zi'){PV.z=Math.min(6,PV.z*1.5);pvRender()}if(a==='zo'){PV.z=Math.max(1,PV.z/1.5);pvRender()}if(a==='fit'){PV.z=1;pvRender()}});
-  v.querySelector('#pvn').addEventListener('change',e=>{const n=parseInt(e.target.value,10);if(PV.doc&&n>=1&&n<=PV.doc.numPages){PV.n=n;pvRender()}else e.target.value=PV.n});
-  let lastTap=0;v.querySelector('#pvb').addEventListener('click',e=>{const t=Date.now();if(t-lastTap<300){const b=$('#pvb'),r=b.getBoundingClientRect();const fx=(b.scrollLeft+e.clientX-r.left)/b.scrollWidth,fy=(b.scrollTop+e.clientY-r.top)/b.scrollHeight;PV.z=PV.z>1?1:2.5;pvRender(fx,fy)}lastTap=t});
+    if(a==='prev')pvGo(PV.n-1);if(a==='next')pvGo(PV.n+1);
+    const mid={px:bb.clientWidth/2,py:bb.clientHeight/2};
+    if(a==='zi')pvZoom(PV.z*1.6,mid);if(a==='zo')pvZoom(PV.z/1.6,mid);if(a==='fit'){PV.z=1;pvRender()}});
+  v.querySelector('#pvn').addEventListener('change',e=>{const n=parseInt(e.target.value,10);if(PV.doc&&n>=1&&n<=PV.doc.numPages)pvGo(n);else e.target.value=PV.n});
+  /* gestos táctiles */
+  const b=v.querySelector('#pvb');const pts=new Map();let g=null,lastTap=0;
+  const rel=e=>{const r=b.getBoundingClientRect();return {px:e.clientX-r.left,py:e.clientY-r.top}};
+  b.addEventListener("pointerdown",e=>{try{b.setPointerCapture(e.pointerId)}catch(_){}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===1){g={t:'pan',x0:e.clientX,y0:e.clientY,sl:b.scrollLeft,st:b.scrollTop,t0:Date.now(),moved:false}}
+    if(pts.size===2){const [p1,p2]=[...pts.values()];const d=Math.hypot(p1.x-p2.x,p1.y-p2.y);const r=b.getBoundingClientRect();g={t:'pinch',d0:d,px:(p1.x+p2.x)/2-r.left,py:(p1.y+p2.y)/2-r.top,r:1}}});
+  b.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!g)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(g.t==='pan'&&pts.size===1){const dx=e.clientX-g.x0,dy=e.clientY-g.y0;if(Math.abs(dx)+Math.abs(dy)>6)g.moved=true;b.scrollLeft=g.sl-dx;b.scrollTop=g.st-dy}
+    if(g.t==='pinch'&&pts.size===2){const [p1,p2]=[...pts.values()];const d=Math.hypot(p1.x-p2.x,p1.y-p2.y);let r=d/g.d0;r=Math.max(1/PV.z,Math.min(8/PV.z,r));g.r=r;
+      const w=$('#pvw');const ox=b.scrollLeft+g.px-w.offsetLeft,oy=b.scrollTop+g.py-w.offsetTop;w.style.transformOrigin=`${ox}px ${oy}px`;w.style.transform=`scale(${r})`}});
+  const end=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(!g)return;
+    if(g.t==='pinch'&&pts.size<2){const w=$('#pvw');const r=g.r;const a={px:g.px,py:g.py};g=null;w.style.transform='';if(Math.abs(r-1)>.03)pvZoom(PV.z*r,a);return}
+    if(g.t==='pan'&&pts.size===0){const dx=e.clientX-g.x0,dy=e.clientY-g.y0,dt=Date.now()-g.t0;
+      if(!g.moved&&dt<250){const now=Date.now();if(now-lastTap<320){pvZoom(PV.z>1.05?1:2.5,rel(e));lastTap=0}else lastTap=now}
+      else if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)&&dt<600&&b.scrollWidth<=b.clientWidth+4)pvGo(PV.n+(dx<0?1:-1));
+      g=null}};
+  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
+  b.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();pvZoom(PV.z*(e.deltaY<0?1.2:1/1.2),rel(e))},{passive:false});
   return v}
-function pvClose(){const v=$('#pdfv');if(!v)return;v.hidden=true;document.body.style.overflow='';if(PV.doc){PV.doc.destroy();PV.doc=null}}
 async function openPdf(id,page){
   const d=CATDOC[id];const v=pvEl();if(v.hidden){try{history.pushState({nb806:[...stack],pv:1},'')}catch(_){}}v.hidden=false;document.body.style.overflow='hidden';
-  $('#pvt').textContent=d.titulo;$('#pvmsg').textContent='Abriendo…';$('#pvc').hidden=true;PV.n=page||1;PV.z=1;PV.id=id;
+  RDOCS=[id,...RDOCS.filter(x=>x!==id)].slice(0,8);LS.set('nb806_rdocs',RDOCS);
+  $('#pvt').textContent=d.titulo;$('#pvmsg').textContent='Abriendo…';$('#pvc').hidden=true;PV.n=page||PGMEM[id]||1;PV.z=1;PV.id=id;
+  const h=$('#pvhint');h.hidden=!!LS.get('nb806_pvhint',0);if(!h.hidden){LS.set('nb806_pvhint',1);setTimeout(()=>h.hidden=true,4000)}
   try{const lib=await pdfjsLib();const f=await opfsFile('docs',id+'.pdf');const data=new Uint8Array(await f.arrayBuffer());
     if(PV.doc){PV.doc.destroy();PV.doc=null}
     PV.doc=await lib.getDocument({data,cMapUrl:'lib/pdfjs/cmaps/',cMapPacked:true,standardFontDataUrl:'lib/pdfjs/standard_fonts/',isEvalSupported:false}).promise;
-    $('#pvN').textContent='/ '+PV.doc.numPages;await pvRender()}
+    if(PV.n>PV.doc.numPages)PV.n=1;$('#pvN').textContent='/ '+PV.doc.numPages;await pvRender()}
   catch(e){$('#pvmsg').textContent=/NotFound/.test(e.name)?'El PDF ya no está en la memoria del móvil. Vuelve a importarlo desde la pestaña Docs.':'No se ha podido abrir: '+e.message;if(/NotFound/.test(e.name)){delete DSTORE[id];LS.set('nb806_docs',DSTORE)}}
 }
-async function pvRender(fx,fy){
+function pvZoom(z,a){z=Math.max(1,Math.min(8,z));if(Math.abs(z-PV.z)<.01)return;const b=$('#pvb'),w=$('#pvw');
+  const cx=b.scrollLeft+a.px-w.offsetLeft,cy=b.scrollTop+a.py-w.offsetTop;const r=z/PV.z;PV.z=z;pvRender({cx:cx*r,cy:cy*r,px:a.px,py:a.py})}
+async function pvRender(anchor){
   if(!PV.doc)return;const tok=++PV.tok;const page=await PV.doc.getPage(PV.n);if(tok!==PV.tok)return;
-  const b=$('#pvb'),c=$('#pvc');const w0=page.getViewport({scale:1});
-  const fit=Math.min((b.clientWidth-8)/w0.width,PV.z===1?(b.clientHeight-8)/w0.height:Infinity);
-  let css=fit*PV.z,dpr=Math.min(window.devicePixelRatio||1,2);
-  const maxPx=14e6;if(w0.width*w0.height*css*css*dpr*dpr>maxPx)dpr=Math.max(.5,Math.sqrt(maxPx/(w0.width*w0.height*css*css)));
+  const b=$('#pvb'),c=$('#pvc'),w=$('#pvw');const w0=page.getViewport({scale:1});
+  const fit=Math.min((b.clientWidth-8)/w0.width,(b.clientHeight-8)/w0.height);
+  let css=fit*PV.z,dpr=Math.min(window.devicePixelRatio||1,2.5);
+  const maxPx=16e6;if(w0.width*w0.height*css*css*dpr*dpr>maxPx)dpr=Math.max(.6,Math.sqrt(maxPx/(w0.width*w0.height*css*css)));
   const vp=page.getViewport({scale:css*dpr});
   const off=document.createElement('canvas');off.width=Math.floor(vp.width);off.height=Math.floor(vp.height);
-  $('#pvmsg').textContent='';$('#pvn').value=PV.n;
+  $('#pvmsg').textContent='';$('#pvn').value=PV.n;$('#pvz').textContent=Math.round(PV.z*100)+'%';
+  const cw=Math.floor(vp.width/dpr),ch=Math.floor(vp.height/dpr);
+  /* el lienzo se agranda ya (con la imagen anterior estirada) para que el zoom responda al instante */
+  if(anchor&&!c.hidden){c.style.width=cw+'px';c.style.height=ch+'px';w.style.marginTop=Math.max(0,(b.clientHeight-ch)/2)+'px';b.scrollLeft=anchor.cx+w.offsetLeft-anchor.px;b.scrollTop=anchor.cy+w.offsetTop-anchor.py}
   try{await page.render({canvasContext:off.getContext('2d'),viewport:vp}).promise}catch(e){if(tok===PV.tok)$('#pvmsg').textContent='Error al dibujar la hoja.';return}
   if(tok!==PV.tok)return;
-  c.width=off.width;c.height=off.height;c.getContext('2d').drawImage(off,0,0);c.style.width=Math.floor(vp.width/dpr)+'px';c.style.height=Math.floor(vp.height/dpr)+'px';c.hidden=false;
-  if(fx!=null){b.scrollLeft=fx*b.scrollWidth-b.clientWidth/2;b.scrollTop=fy*b.scrollHeight-b.clientHeight/2}else{b.scrollTop=0;b.scrollLeft=0}
+  c.width=off.width;c.height=off.height;c.getContext('2d').drawImage(off,0,0);c.style.width=cw+'px';c.style.height=ch+'px';c.hidden=false;
+  w.style.marginTop=Math.max(0,(b.clientHeight-ch)/2)+'px';
+  if(anchor){b.scrollLeft=anchor.cx+w.offsetLeft-anchor.px;b.scrollTop=anchor.cy+w.offsetTop-anchor.py}else{b.scrollTop=0;b.scrollLeft=0}
+  if(PV.doc&&PV.n<PV.doc.numPages)PV.doc.getPage(PV.n+1).catch(()=>{});
 }
-document.addEventListener('keydown',e=>{const v=$('#pdfv');if(!v||v.hidden)return;if(e.key==='Escape')v.querySelector('[data-pv="close"]').click();if(e.key==='ArrowRight'&&e.target.id!=='pvn')v.querySelector('[data-pv="next"]').click();if(e.key==='ArrowLeft'&&e.target.id!=='pvn')v.querySelector('[data-pv="prev"]').click()});
+document.addEventListener('keydown',e=>{const v=$('#pdfv');if(!v||v.hidden)return;if(e.key==='Escape')v.querySelector('[data-pv="close"]').click();if(e.key==='ArrowRight'&&e.target.id!=='pvn')pvGo(PV.n+1);if(e.key==='ArrowLeft'&&e.target.id!=='pvn')pvGo(PV.n-1)});
 window.addEventListener('popstate',e=>{const v=$('#pdfv');if(v&&!v.hidden&&!(e.state&&e.state.pv))pvClose()});
+/* P&ID: instrumento → esquema de tuberías; señal/IO → esquemas del mismo SFI */
+const pidKey=s=>{const m=String(s||'').match(/806-(\d{3})-(\d{3})/);return m?`806-${m[1]}-${m[2]}`:''};
+function pidDocsByKey(k){return k?Object.values(CATDOC).filter(d=>d.pid===k):[]}
+function pidDocsBySfi(sfi){return sfi?Object.values(CATDOC).filter(d=>d.pid&&d.pid.slice(4,7)===sfi):[]}
+function pidCard(ds,title,note){if(!CAT||!ds.length)return '';return `<section class="card" style="margin-top:12px"><h2>${title}</h2>${note?`<p class="note" style="margin:0 0 6px">${note}</p>`:''}<div class="list">${ds.map(d=>docRow(d)).join('')}</div></section>`}
+function pidForIns(i){const r=INST[+i];if(!r)return '';const ds=pidDocsByKey(pidKey(r[2]));
+  if(ds.length)return pidCard(ds,'Plano donde está · P&ID',`La lista de instrumentación lo sitúa en el ${esc(r[2])}.`);
+  const sfi=(String(r[3]).match(/^(\d{3})\./)||[])[1];return pidCard(pidDocsBySfi(sfi),'Esquemas de tuberías del SFI '+(sfi||''),'La lista no indica plano; estos son los P&ID del mismo SFI.')}
+function pidForTag(tag){const sfi=(String(tag||'').match(/^(\d{3})\./)||[])[1];return pidCard(pidDocsBySfi(sfi),'Esquemas de tuberías · SFI '+(sfi||''),'P&ID del astillero con el mismo SFI que el tag.')}
+function insWithPid(id,html){const pc=pidForIns(id).replace('<section class="card" style="margin-top:12px">','<section class="card full">');const m='<section class="card full"><h2>Señales IAS';return html.includes(m)?html.replace(m,pc+m):html+pc}
+function insOfPid(k){return k?INST.map((r,i)=>[r,i]).filter(([r])=>pidKey(r[2])===k):[]}
 loadCat();
 
 renderRole();
