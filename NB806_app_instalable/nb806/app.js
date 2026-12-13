@@ -215,7 +215,7 @@ function roomEqs(r){const base=(eqByRoom[r]||[]).filter(k=>!S.ubic[k]||S.ubic[k]
 const pill=p=>p?`<span class="pill ${p[1]}">${esc(p[0])}</span>`:'';
 
 /* ---------- navegación ---------- */
-const TABS=[['decks','Cubiertas'],['equipos','Equipos'],['ias','IAS'],['tests','Pruebas'],['obs','Notas'],['rotulos','Rótulos'],['changes','Cambios']];
+const TABS=[['decks','Cubiertas'],['equipos','Equipos'],['ias','IAS'],['tests','Pruebas'],['obs','Notas'],['rotulos','Rótulos'],['docs','Docs'],['changes','Cambios']];
 let stack=[{v:'decks'}];
 const main=$('#main');
 let HIST=true;
@@ -243,7 +243,7 @@ document.addEventListener('keydown',e=>{
   if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();back()}
   if(e.key==='Backspace'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){e.preventDefault();back()}
 });
-function tabOf(v){return {decks:'decks',deck:'decks',room:'decks',eq:'decks',cable:'decks',sig:'ias',mod:'ias',cab:'ias',ias:'ias',panels:'equipos',panel:'equipos',equipos:'equipos',entre:'equipos',rotulos:'rotulos',find:'decks',obs:'obs',iol:'ias',iorow:'ias',inst:'equipos',instg:'equipos',ins:'equipos',changes:'changes',tests:'tests',systems:'tests',sys:'tests',sysg:'tests',tanks:'tests',tank:'tests'}[v]||'decks'}
+function tabOf(v){return {decks:'decks',deck:'decks',room:'decks',eq:'decks',cable:'decks',sig:'ias',mod:'ias',cab:'ias',ias:'ias',panels:'equipos',panel:'equipos',equipos:'equipos',entre:'equipos',rotulos:'rotulos',find:'decks',obs:'obs',iol:'ias',iorow:'ias',inst:'equipos',instg:'equipos',ins:'equipos',changes:'changes',tests:'tests',systems:'tests',sys:'tests',sysg:'tests',tanks:'tests',tank:'tests',docs:'docs',dsys:'docs',doc:'docs'}[v]||'decks'}
 const ICON={
   back:'<path d="M15 18l-6-6 6-6"/>',
   decks:'<path d="M3 17h18M5 13h14M7 9h10M9 5h6"/>',
@@ -253,7 +253,8 @@ const ICON={
   equipos:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><circle cx="17" cy="17" r="3.5"/>',
   ias:'<rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M7 10v4M11 10v4M15 10v4"/>',
   changes:'<path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13 7l4 4"/>',
-  tests:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l2.8 2.8L16.5 9"/>'};
+  tests:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l2.8 2.8L16.5 9"/>',
+  docs:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>'};
 const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 function renderTabs(){
   const cur=tabOf(stack[stack.length-1].v);
@@ -273,7 +274,7 @@ function label(v){
     case 'decks':return 'Cubiertas';case 'deck':return D.decks[v.id];case 'room':return v.id;
     case 'eq':return eqName(v.id);case 'cable':return v.id;case 'sig':return D.sig[v.id][5];
     case 'mod':return v.id;case 'ias':return 'IAS';case 'cab':return v.id.replace('CABINET','Armario');
-    case 'panels':return 'Cuadros';case 'panel':return v.id;case 'equipos':return 'Equipos';case 'entre':return 'Cables entre equipos';case 'find':return 'Búsqueda';case 'obs':return 'Observaciones';case 'iol':return 'IO list Rev11';case 'iorow':return (IOLREF[v.id]||[])[2]||('COD '+v.id);case 'rotulos':return v.id==='cfg'?'Medidas de rótulos':'Rótulos';case 'inst':return 'Instrumentación';case 'instg':return v.id==='__rev'?'A revisar':v.id==='__x'?'Solo en la base':capT(v.id);case 'ins':return (INST[+v.id]||[])[3]||'Instrumento';case 'changes':return 'Cambios';case 'tests':return 'Pruebas';case 'systems':return 'Sistemas';case 'sys':return sysName(v.id);case 'sysg':return v.id.split('|')[1];case 'tanks':return 'Mímico';case 'tank':return v.id;
+    case 'panels':return 'Cuadros';case 'panel':return v.id;case 'equipos':return 'Equipos';case 'entre':return 'Cables entre equipos';case 'find':return 'Búsqueda';case 'obs':return 'Observaciones';case 'iol':return 'IO list Rev11';case 'iorow':return (IOLREF[v.id]||[])[2]||('COD '+v.id);case 'rotulos':return v.id==='cfg'?'Medidas de rótulos':'Rótulos';case 'inst':return 'Instrumentación';case 'instg':return v.id==='__rev'?'A revisar':v.id==='__x'?'Solo en la base':capT(v.id);case 'ins':return (INST[+v.id]||[])[3]||'Instrumento';case 'changes':return 'Cambios';case 'tests':return 'Pruebas';case 'systems':return 'Sistemas';case 'sys':return sysName(v.id);case 'sysg':return v.id.split('|')[1];case 'tanks':return 'Mímico';case 'tank':return v.id;case 'docs':return 'Documentación';case 'dsys':return (CATSYS[v.id]||{}).nombre||'Sistema';case 'doc':return (CATDOC[v.id]||{}).titulo||'Documento';
   }return ''
 }
 function crumbs(){
@@ -363,7 +364,7 @@ function vEq(k){
    ${ins.length?`<section class="card full"><h2>Lista de instrumentación</h2><div class="list">${ins.map(instRow).join('')}</div></section>`:''}
    <section class="card full"><h2>Cables · ${tags.length}${(()=>{const o=tags.filter(t=>(ckOf('cable',t)||{}).estado==='ok').length,f=tags.filter(t=>(ckOf('cable',t)||{}).estado==='fallo').length;return (o?` · ✓ ${o}`:'')+(f?` · ✗ ${f}`:'')})()}</h2>${cableRows(tags,k)}</section>
    ${IAS.has(k)?'':`<section class="card full"><h2>Señales IAS · ${sig.length}${(()=>{const st=sigStats(sig);return (st.ok?` · ✓ ${st.ok}`:'')+(st.f?` · ✗ ${st.f}`:'')})()}</h2>${sigRows(sig)}</section>`}
-  </div>${commentsBlock('equipo',k)}`;
+  </div>${docsCardEq(k)}${commentsBlock('equipo',k)}`;
 }
 function vCable(t){
   const c=cableOf(t);const sig=sigByCable[t]||[];
@@ -389,7 +390,7 @@ function vCable(t){
      c.src==='alta'?`<div class="actions"><button class="btn danger" id="delalta">Eliminar esta alta</button></div>`:
      `<div class="field"><label for="motivo">Motivo de la baja</label><input id="motivo" placeholder="p. ej. sustituido por W-…"></div><div class="actions" style="margin-top:8px"><button class="btn danger" id="dobaja">Dar de baja</button></div><p class="note">La baja queda registrada en Cambios; el cable no se borra.</p>`)}</section>`:roNote()?`<section class="card"><h2>Acciones</h2>${roNote()}</section>`:''}
    <section class="card full"><h2>Señales que lleva · ${sig.length}</h2>${sigRows(sig,{noCable:true})}</section>
-  </div>${commentsBlock('cable',t)}`;
+  </div>${docsCardCab(t)}${commentsBlock('cable',t)}`;
 }
 function noWriteMsg(){if(S.role==='guest')return 'Acceso de invitado: puedes consultar y añadir notas, pero no marcar pruebas ni cambiar registros.';if(!S.role)return 'Entra como máster para editar (botón Entrar, arriba).';return S.err?'Sin sincronización: lo que guardes queda en este móvil.':'Conectando con los cambios compartidos…'}
 function vSig(i){
@@ -972,7 +973,7 @@ function render(){
       case 'decks':html=vDecks();break;case 'deck':html=vDeck(v.id);break;case 'room':html=vRoom(v.id);break;
       case 'eq':html=vEq(v.id);break;case 'cable':html=vCable(v.id);break;case 'sig':html=vSig(v.id);break;
       case 'mod':html=vMod(v.id);break;case 'ias':html=vIas();break;case 'cab':html=vCab(v.id);break;
-      case 'panels':html=vPanels();break;case 'equipos':html=vEquipos();break;case 'entre':html=vEntre(v.id);break;case 'find':html=vFind(v.id);break;case 'obs':html=vObs();break;case 'iol':html=vIol();break;case 'iorow':html=vIoRow(v.id);break;case 'rotulos':html=v.id==='cfg'?vRotCfg():vRotulos(v.id);break;case 'inst':html=vInst();break;case 'instg':html=vInstG(v.id);break;case 'ins':html=vIns(v.id);break;case 'panel':html=vPanel(v.id);break;case 'changes':html=vChanges();break;case 'tests':html=vTests();break;case 'systems':html=vSystems();break;case 'sys':html=vSys(v.id);break;case 'sysg':html=vSysG(v.id);break;case 'tanks':html=vTanks(v.id);break;case 'tank':html=vTank(v.id);break;
+      case 'panels':html=vPanels();break;case 'equipos':html=vEquipos();break;case 'entre':html=vEntre(v.id);break;case 'find':html=vFind(v.id);break;case 'obs':html=vObs();break;case 'iol':html=vIol();break;case 'iorow':html=vIoRow(v.id);break;case 'rotulos':html=v.id==='cfg'?vRotCfg():vRotulos(v.id);break;case 'inst':html=vInst();break;case 'instg':html=vInstG(v.id);break;case 'ins':html=vIns(v.id);break;case 'panel':html=vPanel(v.id);break;case 'changes':html=vChanges();break;case 'tests':html=vTests();break;case 'systems':html=vSystems();break;case 'sys':html=vSys(v.id);break;case 'sysg':html=vSysG(v.id);break;case 'tanks':html=vTanks(v.id);break;case 'tank':html=vTank(v.id);break;case 'docs':html=vDocs();break;case 'dsys':html=vDsys(v.id);break;case 'doc':html=vDoc(v.id);break;
     }
   }catch(e){html=`<div class="banner bad">No se ha podido mostrar esta pantalla (${esc(e.message)}).</div>`}
   main.innerHTML=crumbs()+html;
@@ -1097,8 +1098,8 @@ function scoreIt(it,Q){
   if(sc<50&&toks.length&&toks.every(t=>tokIn(it.tx,t))){let s=35;if(toks.every(t=>tokIn(it.tl,t)))s+=8;if(toks[0].some(x=>it.tl.startsWith(x.v)))s+=4;sc=Math.max(sc,s)}
   return sc;
 }
-const ORDER=['Equipo','Instrumento','Tanque','Sala','Cable','Señal','Cuadro','Tarjeta'],MAX={Equipo:10,Instrumento:5,Tanque:5,Sala:4,Cable:8,Señal:8,Cuadro:4,Tarjeta:4};
-const GN={Equipo:'Equipos',Instrumento:'Instrumentación',Tanque:'Tanques',Sala:'Salas',Cable:'Cables',Señal:'Señales IAS',Cuadro:'Cuadros',Tarjeta:'Tarjetas IO'};
+const ORDER=['Equipo','Instrumento','Tanque','Sala','Cable','Señal','Cuadro','Tarjeta','Sistema','Documento'],MAX={Equipo:10,Instrumento:5,Tanque:5,Sala:4,Cable:8,Señal:8,Cuadro:4,Tarjeta:4,Sistema:4,Documento:6};
+const GN={Equipo:'Equipos',Instrumento:'Instrumentación',Tanque:'Tanques',Sala:'Salas',Cable:'Cables',Señal:'Señales IAS',Cuadro:'Cuadros',Tarjeta:'Tarjetas IO',Sistema:'Sistemas (docs)',Documento:'Documentos'};
 function hitOf(it,Q){if(!it.tags.length)return '';const ft=flat(it.t),zt=zflat(it.t);if(ft.includes(Q.f)||(Q.fz.length>=3&&zt.includes(Q.fz)))return '';
   const a=it.tags.find(([l,v])=>{const fv=flat(v),zv=zflat(v);return fv===Q.f||fv.startsWith(Q.f)||(Q.f.length>=3&&fv.includes(Q.f))||zv===Q.fz||(Q.zs.length>=3&&('.'+zsep(v)).includes('.'+Q.zs))})
     ||it.tags.find(([l,v])=>{const nv=norm(v);return Q.toks.some(t=>!tokIn(it.tl,t)&&tokIn(nv,[t[0]]))});
@@ -1187,6 +1188,173 @@ function vFind(q){
   <section class="card"><div class="list">${shown.map((r,i)=>`${i===0||shown[i-1].k!==r.k?`<div class="rgh" style="position:static;margin:${i?'10px':'0'} -4px 2px">${GN[r.k]} · ${cnt[r.k]}</div>`:''}<button class="row fres" data-go="${esc(r.g)}"><div class="main">${resBody(r,Q)}</div>${chev}</button>`).join('')}</div>${list.length>CAP?`<p class="note" style="margin-top:8px">Mostrando ${CAP} de ${list.length}. Afina la búsqueda o filtra por tipo.</p>`:''}</section>`
   :`<section class="card"><div class="empty">Nada coincide con «${esc(q)}». Prueba con parte del tag, el tag otros o una palabra de la descripción.</div></section>`}`;
 }
+
+/* ---------- documentación del barco (catálogo + PDF en el móvil, sin red) ---------- */
+/* Los PDF y el catálogo se importan desde el almacenamiento del móvil a la memoria privada de la app (OPFS).
+   No se publican: no están en GitHub. Cada PDF se guarda como docs/<id>.pdf; el índice de lo guardado va en localStorage. */
+let CAT=null,CATDOC={},CATSYS={},CAB2DOC={},EQ2SYS={},IO2DOC={},docF='',docImp=null,docDelArm=false;
+let DSTORE=LS.get('nb806_docs',{});
+const opfs=()=>navigator.storage&&navigator.storage.getDirectory?navigator.storage.getDirectory():Promise.reject(new Error('Este navegador no permite guardar archivos'));
+async function opfsDir(n){return (await opfs()).getDirectoryHandle(n,{create:true})}
+async function opfsWrite(dirName,name,src){const d=await opfsDir(dirName);const fh=await d.getFileHandle(name,{create:true});const w=await fh.createWritable();if(src instanceof Blob)await src.stream().pipeTo(w);else{await w.write(src);await w.close()}}
+async function opfsFile(dirName,name){const d=await opfsDir(dirName);return (await d.getFileHandle(name)).getFile()}
+function setCat(c){
+  CAT=c;CATDOC={};CATSYS={};CAB2DOC={};EQ2SYS={};IO2DOC={};
+  for(const s of c.sistemas){CATSYS[s.id]=s;for(const k of s.eq||[])(EQ2SYS[k]=EQ2SYS[k]||[]).push(s.id);
+    for(const d of s.docs){d.sys=s.id;CATDOC[d.id]=d;for(const t of d.cables||[])(CAB2DOC[t]=CAB2DOC[t]||[]).push(d.id);for(const t of d.io||[])(IO2DOC[t]=IO2DOC[t]||[]).push(d.id)}}
+  for(let i=IDX.length-1;i>=0;i--)if(IDX[i].k==='Sistema'||IDX[i].k==='Documento')IDX.splice(i,1);
+  for(const s of c.sistemas)addIdx({k:'Sistema',g:`dsys|${s.id}`,tx:norm([s.id,s.nombre,s.sumin,s.sfi&&('sfi '+s.sfi)].filter(Boolean).join(' ')),t:`${s.num.length===3?s.num+' · ':''}${s.nombre}`,s:`${s.sumin} · ${s.n_docs} documento${s.n_docs===1?'':'s'}${s.sfi?' · SFI '+s.sfi:''}`,w:3},[s.sfi,s.num.length===3?s.num:'']);
+  for(const d of Object.values(CATDOC)){const s=CATSYS[d.sys];const fn=d.ruta.split('/').pop().replace(/\.pdf$/i,'');
+    addIdx({k:'Documento',g:`doc|${d.id}`,tx:norm([d.titulo,d.num,fn,s.nombre,s.sumin,d.tipo].join(' ')),t:d.titulo,s:`${d.num?d.num+(d.rev?' rev '+d.rev:'')+' · ':''}${s.nombre}${d.estado!=='vigente'?' · '+d.estado:''}`,w:d.estado==='vigente'?(d.master?3:2):0},[d.num,fn])}
+}
+async function loadCat(){try{const f=await opfsFile('cat','catalogo.json');setCat(JSON.parse(await f.text()));const v=stack[stack.length-1].v;if(['docs','dsys','doc','eq','cable'].includes(v))render()}catch(e){}}
+const dHave=id=>!!DSTORE[id];
+const fmtMB=b=>b>=1e9?(b/1e9).toFixed(2)+' GB':(b/1e6).toFixed(b>=1e8?0:1)+' MB';
+const DQ={texto:'',vectorial:'sin texto',imagen:'imagen',parcial:'texto parcial'};
+const sysCount=s=>s.docs.filter(d=>dHave(d.id)).length;
+function docRow(d,opt={}){
+  const s=CATSYS[d.sys];const est=d.estado!=='vigente'?pill([d.estado,'warn']):'';
+  return `<div class="crow"><button class="row" data-go="doc|${d.id}"><div class="main"><div class="ttl">${d.master?pill(['Master','acc'])+' ':''}${esc(d.titulo)} ${est}</div><div class="meta">${d.num?`<span class="mono">${esc(d.num)}${d.rev?' rev '+esc(d.rev):''}</span> · `:''}${esc(d.tipo)} · ${d.hojas} hoja${d.hojas===1?'':'s'}${DQ[d.q]?' · '+DQ[d.q]:''}${opt.sys?` · ${esc(s.nombre)}`:''}${opt.n?` · ${opt.n}`:''}</div></div>${chev}</button>${dHave(d.id)?`<button class="btn" data-dopen="${d.id}" aria-label="Abrir PDF">PDF</button>`:'<span class="note" style="white-space:nowrap;padding-right:6px">no importado</span>'}</div>`;
+}
+function docStatus(){
+  const tot=CAT?Object.keys(CATDOC).length:0;const have=CAT?Object.keys(CATDOC).filter(dHave).length:0;
+  const orphan=Object.keys(DSTORE).filter(id=>!CATDOC[id]).length;const bytes=Object.values(DSTORE).reduce((a,b)=>a+(+b||0),0);
+  return {tot,have,orphan,bytes};
+}
+function vDocs(){
+  if(!CAT)return `<div class="head"><h1>Documentación</h1><div class="sub">Masters, esquemas, arrancadores y planos del barco, consultables sin red.</div></div>
+   <section class="card"><h2>Primera carga</h2><p>Copia la carpeta <b>MASTER 806-807</b> al móvil (con el archivo <span class="mono">catalogo_806.json</span> que va dentro) y pulsa <b>Importar carpeta</b>. Los PDF se copian a la memoria interna de la app: después puedes borrar la copia de la carpeta del móvil.</p>${impButtons()}<div id="docprog"></div></section>`;
+  const st=docStatus();const q=norm(docF);
+  const list=CAT.sistemas.filter(s=>!q||norm([s.id,s.nombre,s.sumin,s.sfi,...s.docs.map(d=>d.titulo+' '+d.num)].join(' ')).includes(q));
+  return `<div class="head"><h1>Documentación</h1><div class="sub">${CAT.sistemas.length} sistemas · ${st.tot} documentos · en el móvil ${st.have}/${st.tot} (${fmtMB(st.bytes)}) · catálogo ${esc(CAT.version)}</div></div>
+  ${st.have<st.tot?`<div class="banner info">Faltan ${st.tot-st.have} PDF por importar. Puedes importar la carpeta completa otra vez: los que ya están no se vuelven a copiar.</div>`:''}
+  <input id="docf" class="filter" placeholder="Filtrar sistemas: lastre, MSB, Uptime, 802, arrancador…" value="${esc(docF)}">
+  <section class="card"><div class="list">${list.map(s=>{const n=sysCount(s);return `<button class="row" data-go="dsys|${esc(s.id)}"><div class="main"><div class="ttl">${s.num.length===3?`<span class="mono">${s.num}</span> · `:''}${esc(s.nombre)}</div><div class="meta">${esc(s.sumin)}${s.sfi?' · SFI '+s.sfi:''} · ${s.n_docs} doc. · ${n===s.n_docs?'✓ en el móvil':n?`${n}/${s.n_docs} en el móvil`:'sin importar'}</div></div>${chev}</button>`}).join('')||'<div class="empty">Ningún sistema coincide.</div>'}</div></section>
+  <section class="card" style="margin-top:12px"><h2>Importar o actualizar</h2><p class="note">Para una revisión nueva: mete el PDF en su carpeta del PC junto con el catálogo actualizado, cópialos al móvil e impórtalos. Solo se copian los archivos nuevos o cambiados.</p>${impButtons()}<div id="docprog"></div>
+  ${st.orphan?`<p class="note" style="margin-top:8px">${st.orphan} PDF guardados ya no están en el catálogo (revisiones sustituidas).</p><div class="actions"><button class="btn" data-dact="orphans">Borrar los que sobran</button></div>`:''}
+  <div class="actions" style="margin-top:10px"><button class="btn danger" data-dact="wipe">${docDelArm?'Pulsa otra vez para borrar todo':'Borrar documentación del móvil'}</button></div></section>`;
+}
+function impButtons(){return `<div class="actions"><label class="btn pri">Importar carpeta<input type="file" id="dimpdir" webkitdirectory multiple hidden></label><label class="btn">Elegir archivos<input type="file" id="dimpf" multiple accept=".pdf,.json,application/pdf,application/json" hidden></label></div>`}
+function vDsys(id){
+  const s=CATSYS[id];if(!s)return CAT?'<div class="banner bad">Sistema no encontrado en el catálogo.</div>':vDocs();
+  const vig=s.docs.filter(d=>d.estado==='vigente'),old=s.docs.filter(d=>d.estado!=='vigente');
+  const eqs=(s.eq||[]).filter(k=>D.eq[k]);const ioN=s.n_io;
+  return `<div class="head"><h1>${esc(s.nombre)}</h1><div class="sub">${s.num.length===3?`<span class="mono">${s.num}</span> · `:''}${esc(s.sumin)}${s.sfi?' · SFI '+s.sfi:''} · carpeta <span class="mono">${esc(s.id)}</span></div></div>
+  <section class="card"><h2>Resumen</h2><p style="margin:0">${esc(s.resumen)}</p>
+   <div class="chips" style="margin:10px 0 0">${eqs.length?`<span class="chip">${eqs.length} equipos en la cable list</span>`:''}${s.n_cab?`<span class="chip">${s.n_cab} cables</span>`:''}${ioN?`<button class="chipbtn" data-dact="iol|${esc(s.io[0])}">${ioN} señales en la IO list ›</button>`:''}<span class="chip">${s.hojas} hojas</span></div></section>
+  <section class="card" style="margin-top:12px"><h2>Documentos vigentes · ${vig.length}</h2><div class="list">${vig.map(d=>docRow(d)).join('')||'<div class="empty">Ninguno.</div>'}</div></section>
+  ${old.length?`<section class="card" style="margin-top:12px"><h2>Revisiones anteriores y obsoletos · ${old.length}</h2><div class="list">${old.map(d=>docRow(d)).join('')}</div></section>`:''}
+  ${eqs.length?`<section class="card" style="margin-top:12px"><details><summary><h2 style="display:inline">Equipos del sistema · ${eqs.length}</h2></summary><div class="list" style="margin-top:6px">${eqs.slice(0,250).map(k=>`<button class="row" data-go="eq|${k}"><div class="main"><div class="ttl">${esc(eqName(k))}</div><div class="meta mono">${k} · ${esc(eqRoom(k)||'')}</div></div>${chev}</button>`).join('')}${eqs.length>250?`<p class="note">Mostrando 250 de ${eqs.length}. Usa el buscador para el resto.</p>`:''}</div></details></section>`:''}`;
+}
+function vDoc(id){
+  const d=CATDOC[id];if(!d)return CAT?'<div class="banner bad">Documento no encontrado en el catálogo (puede que se haya sustituido por otra revisión).</div>':vDocs();
+  const s=CATSYS[d.sys];const cab=d.cables||[];
+  const twins=(d.copia||[]).map(r=>Object.values(CATDOC).find(x=>x.ruta===r)).filter(Boolean);
+  return `<div class="head"><h1>${esc(d.titulo)}</h1><div class="sub">${d.master?pill(['Master','acc'])+' ':''}${d.estado!=='vigente'?pill([d.estado,'warn'])+' ':''}${d.num?`<span class="mono">${esc(d.num)}${d.rev?' rev '+esc(d.rev):''}</span> · `:''}${esc(d.tipo)} · ${d.hojas} hojas · ${d.mb} MB</div></div>
+  <div class="actions" style="margin-bottom:12px">${dHave(d.id)?`<button class="btn pri" data-dopen="${d.id}">Abrir PDF</button><button class="btn" data-dshare="${d.id}">Abrir con otra app</button>`:`<span class="note">Este PDF no está en el móvil. Importa la carpeta desde la pestaña Docs.</span>`}</div>
+  <div class="grid two">
+   <section class="card"><h2>Resumen</h2><p style="margin:0">${esc(d.resumen||'—')}</p></section>
+   <section class="card"><h2>Ficha</h2><dl class="kv"><dt>Sistema</dt><dd><button class="lnk" style="font-family:inherit" data-go="dsys|${esc(s.id)}">${esc(s.nombre)}</button></dd><dt>Suministrador</dt><dd>${esc(s.sumin)}</dd><dt>Formato</dt><dd>${({texto:'Texto buscable',vectorial:'Plano vectorial (texto como dibujo)',imagen:'Escaneado / imagen',parcial:'Texto en parte de las hojas'})[d.q]}</dd><dt>Archivo</dt><dd class="mono" style="overflow-wrap:anywhere;font-size:12.5px">${esc(d.ruta)}</dd>${twins.length?`<dt>Copias</dt><dd>${twins.map(x=>`<button class="lnk" data-go="doc|${x.id}">${esc(CATSYS[x.sys].nombre)}</button>`).join(', ')}</dd>`:''}</dl></section>
+   ${cab.length?`<section class="card full"><h2>Cables de la cable list que aparecen · ${cab.length}</h2><div class="chips" style="margin:0">${cab.map(t=>`<button class="chipbtn mono" data-go="cable|${esc(t)}">${esc(t)}</button>`).join('')}</div></section>`:''}
+   ${(d.io||[]).length?`<section class="card full"><h2>Tags de la IO list · ${d.io.length}</h2><p class="note">Búscalos con el buscador de arriba.</p><div class="mono" style="font-size:12.5px;overflow-wrap:anywhere">${d.io.slice(0,300).map(esc).join(' · ')}${d.io.length>300?' …':''}</div></section>`:''}
+  </div>`;
+}
+function docsCardEq(k){
+  if(!CAT)return '';const sy=EQ2SYS[k]||[];const cn={};
+  for(const t of cablesOfEq(k))for(const id of CAB2DOC[t]||[])cn[id]=(cn[id]||0)+1;
+  const ds=Object.keys(cn).map(id=>CATDOC[id]).filter(d=>d&&d.estado==='vigente').sort((a,b)=>cn[b.id]-cn[a.id]||!!b.master-!!a.master).slice(0,10);
+  if(!sy.length&&!ds.length)return '';
+  return `<section class="card" style="margin-top:12px"><h2>Documentación</h2>${sy.map(id=>`<button class="row" data-go="dsys|${esc(id)}"><div class="main"><div class="ttl">${esc(CATSYS[id].nombre)}</div><div class="meta">${esc(CATSYS[id].sumin)} · ${CATSYS[id].n_docs} documentos</div></div>${chev}</button>`).join('')}
+   ${ds.length?`<div class="list">${ds.map(d=>docRow(d,{sys:true,n:`${cn[d.id]} cable${cn[d.id]>1?'s':''} de este equipo`})).join('')}</div>`:''}</section>`;
+}
+function docsCardCab(t){
+  if(!CAT)return '';const ds=(CAB2DOC[t]||[]).map(id=>CATDOC[id]).filter(Boolean).sort((a,b)=>(a.estado!=='vigente')-(b.estado!=='vigente')||!!b.master-!!a.master);
+  if(!ds.length)return '';
+  return `<section class="card" style="margin-top:12px"><h2>Aparece en · ${ds.length} documento${ds.length>1?'s':''}</h2><div class="list">${ds.map(d=>docRow(d,{sys:true})).join('')}</div></section>`;
+}
+/* importación */
+function progress(html){const p=$('#docprog');if(p)p.innerHTML=html}
+async function importDocs(fileList){
+  if(docImp){toast('Ya hay una importación en curso.',true);return}
+  const files=[...fileList];if(!files.length)return;
+  docImp={n:0};
+  try{
+    try{await navigator.storage.persist()}catch(e){}
+    const cf=files.filter(f=>/^catalogo.*\.json$/i.test(f.name)).sort((a,b)=>b.lastModified-a.lastModified)[0];
+    if(cf){const txt=await cf.text();let c;try{c=JSON.parse(txt)}catch(e){throw new Error('El catálogo no es un JSON válido')}
+      if(!c.sistemas)throw new Error('El archivo '+cf.name+' no es un catálogo de la app');
+      await opfsWrite('cat','catalogo.json',txt);setCat(c);}
+    if(!CAT)throw new Error('Falta el catálogo (catalogo_806.json). Inclúyelo en la selección.');
+    const byPath={},byNS={},nsCount={};
+    for(const d of Object.values(CATDOC)){byPath[d.ruta.toLowerCase()]=d;const fn=d.ruta.split('/').pop().toLowerCase();nsCount[fn]=(nsCount[fn]||0)+1;byNS[fn]=d}
+    const pdfs=files.filter(f=>/\.pdf$/i.test(f.name));
+    let ok=0,skip=0,nomatch=0,err=0,bytes=0;const total=pdfs.reduce((a,f)=>a+f.size,0);const t0=Date.now();
+    for(const f of pdfs){
+      const rp=(f.webkitRelativePath||'').toLowerCase().split('/');let d=null;
+      for(let i=0;i<rp.length-1&&!d;i++)d=byPath[rp.slice(i).join('/')];
+      if(!d){const fn=f.name.toLowerCase();if(nsCount[fn]===1)d=byNS[fn]}
+      if(!d){nomatch++;bytes+=f.size;continue}
+      if(DSTORE[d.id]===f.size){skip++;bytes+=f.size;continue}
+      try{await opfsWrite('docs',d.id+'.pdf',f);DSTORE[d.id]=f.size;LS.set('nb806_docs',DSTORE);ok++}catch(e){err++;docImp.last=e.message}
+      bytes+=f.size;
+      progress(`<div class="note" style="margin-top:10px">Copiando ${ok+skip+nomatch+err} de ${pdfs.length} · ${fmtMB(bytes)} de ${fmtMB(total)}</div><progress value="${bytes}" max="${total}" style="width:100%"></progress>`);
+    }
+    LS.set('nb806_docs',DSTORE);
+    const msg=`${ok} PDF copiados${skip?`, ${skip} ya estaban`:''}${nomatch?`, ${nomatch} no están en el catálogo`:''}${err?`, ${err} con error (${esc(docImp.last||'')})`:''} · ${Math.round((Date.now()-t0)/1000)} s`;
+    docImp=null;render();progress(`<div class="banner ${err?'bad':'info'}" style="margin-top:10px">${msg}</div>`);toast(err?'Importación con errores':'Documentación importada',!!err);
+  }catch(e){docImp=null;render();progress(`<div class="banner bad" style="margin-top:10px">${esc(e.message)}</div>`)}
+}
+main.addEventListener('change',e=>{const x=e.target;if(x.id==='dimpdir'||x.id==='dimpf'){importDocs(x.files);x.value=''}});
+main.addEventListener('input',e=>{if(e.target.id==='docf'){docF=e.target.value;const pos=e.target.selectionStart;render();const f=$('#docf');f.focus();f.setSelectionRange(pos,pos)}});
+main.addEventListener('click',async e=>{
+  const o=e.target.closest('[data-dopen]');if(o){e.stopPropagation();openPdf(o.dataset.dopen);return}
+  const sh=e.target.closest('[data-dshare]');if(sh){const d=CATDOC[sh.dataset.dshare];try{const f=await opfsFile('docs',d.id+'.pdf');const file=new File([f],d.ruta.split('/').pop(),{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:d.titulo});else{const u=URL.createObjectURL(file);const a=document.createElement('a');a.href=u;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}}catch(err){if(err.name!=='AbortError')toast('No se ha podido abrir fuera de la app.',true)}return}
+  const a=e.target.closest('[data-dact]');if(!a)return;const [act,arg]=a.dataset.dact.split('|');
+  if(act==='iol'){iolSet='all';iolQ=arg;go({v:'iol'});return}
+  if(act==='orphans'){const d=await opfsDir('docs');let n=0;for(const id of Object.keys(DSTORE))if(!CATDOC[id]){try{await d.removeEntry(id+'.pdf')}catch(_){}delete DSTORE[id];n++}LS.set('nb806_docs',DSTORE);toast(n+' PDF borrados');render();return}
+  if(act==='wipe'){if(!docDelArm){docDelArm=true;render();setTimeout(()=>{docDelArm=false;if(stack[stack.length-1].v==='docs')render()},4000);return}
+    docDelArm=false;try{const r=await opfs();for(const n of ['docs','cat'])try{await r.removeEntry(n,{recursive:true})}catch(_){}}catch(_){}DSTORE={};LS.set('nb806_docs',DSTORE);CAT=null;CATDOC={};CATSYS={};for(let i=IDX.length-1;i>=0;i--)if(IDX[i].k==='Sistema'||IDX[i].k==='Documento')IDX.splice(i,1);toast('Documentación borrada del móvil');render()}
+});
+/* visor PDF (pdf.js, funciona sin red) */
+let PDFJS=null;const PV={doc:null,n:1,z:1,id:null,tok:0};
+async function pdfjsLib(){if(!PDFJS){PDFJS=await import('./lib/pdfjs/pdf.min.mjs');PDFJS.GlobalWorkerOptions.workerSrc='lib/pdfjs/pdf.worker.min.mjs'}return PDFJS}
+function pvEl(){let v=$('#pdfv');if(v)return v;v=document.createElement('div');v.id='pdfv';v.hidden=true;
+  v.innerHTML=`<div class="pvbar"><button class="btn" data-pv="close" aria-label="Cerrar">✕</button><div class="pvt" id="pvt"></div><button class="btn" data-pv="prev" aria-label="Hoja anterior">‹</button><input id="pvn" inputmode="numeric" aria-label="Hoja"><span id="pvN" class="note"></span><button class="btn" data-pv="next" aria-label="Hoja siguiente">›</button><button class="btn" data-pv="zo" aria-label="Alejar">−</button><button class="btn" data-pv="fit">Ajustar</button><button class="btn" data-pv="zi" aria-label="Acercar">+</button></div><div class="pvbody" id="pvb"><canvas id="pvc"></canvas><div id="pvmsg" class="note"></div></div>`;
+  document.body.appendChild(v);
+  v.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;const a=b.dataset.pv;
+    if(a==='close'){if(history.state&&history.state.pv){history.back();return}pvClose();return}
+    if(a==='prev'&&PV.n>1){PV.n--;pvRender()}if(a==='next'&&PV.doc&&PV.n<PV.doc.numPages){PV.n++;pvRender()}
+    if(a==='zi'){PV.z=Math.min(6,PV.z*1.5);pvRender()}if(a==='zo'){PV.z=Math.max(1,PV.z/1.5);pvRender()}if(a==='fit'){PV.z=1;pvRender()}});
+  v.querySelector('#pvn').addEventListener('change',e=>{const n=parseInt(e.target.value,10);if(PV.doc&&n>=1&&n<=PV.doc.numPages){PV.n=n;pvRender()}else e.target.value=PV.n});
+  let lastTap=0;v.querySelector('#pvb').addEventListener('click',e=>{const t=Date.now();if(t-lastTap<300){const b=$('#pvb'),r=b.getBoundingClientRect();const fx=(b.scrollLeft+e.clientX-r.left)/b.scrollWidth,fy=(b.scrollTop+e.clientY-r.top)/b.scrollHeight;PV.z=PV.z>1?1:2.5;pvRender(fx,fy)}lastTap=t});
+  return v}
+function pvClose(){const v=$('#pdfv');if(!v)return;v.hidden=true;document.body.style.overflow='';if(PV.doc){PV.doc.destroy();PV.doc=null}}
+async function openPdf(id,page){
+  const d=CATDOC[id];const v=pvEl();if(v.hidden){try{history.pushState({nb806:[...stack],pv:1},'')}catch(_){}}v.hidden=false;document.body.style.overflow='hidden';
+  $('#pvt').textContent=d.titulo;$('#pvmsg').textContent='Abriendo…';$('#pvc').hidden=true;PV.n=page||1;PV.z=1;PV.id=id;
+  try{const lib=await pdfjsLib();const f=await opfsFile('docs',id+'.pdf');const data=new Uint8Array(await f.arrayBuffer());
+    if(PV.doc){PV.doc.destroy();PV.doc=null}
+    PV.doc=await lib.getDocument({data,cMapUrl:'lib/pdfjs/cmaps/',cMapPacked:true,standardFontDataUrl:'lib/pdfjs/standard_fonts/',isEvalSupported:false}).promise;
+    $('#pvN').textContent='/ '+PV.doc.numPages;await pvRender()}
+  catch(e){$('#pvmsg').textContent=/NotFound/.test(e.name)?'El PDF ya no está en la memoria del móvil. Vuelve a importarlo desde la pestaña Docs.':'No se ha podido abrir: '+e.message;if(/NotFound/.test(e.name)){delete DSTORE[id];LS.set('nb806_docs',DSTORE)}}
+}
+async function pvRender(fx,fy){
+  if(!PV.doc)return;const tok=++PV.tok;const page=await PV.doc.getPage(PV.n);if(tok!==PV.tok)return;
+  const b=$('#pvb'),c=$('#pvc');const w0=page.getViewport({scale:1});
+  const fit=Math.min((b.clientWidth-8)/w0.width,PV.z===1?(b.clientHeight-8)/w0.height:Infinity);
+  let css=fit*PV.z,dpr=Math.min(window.devicePixelRatio||1,2);
+  const maxPx=14e6;if(w0.width*w0.height*css*css*dpr*dpr>maxPx)dpr=Math.max(.5,Math.sqrt(maxPx/(w0.width*w0.height*css*css)));
+  const vp=page.getViewport({scale:css*dpr});
+  const off=document.createElement('canvas');off.width=Math.floor(vp.width);off.height=Math.floor(vp.height);
+  $('#pvmsg').textContent='';$('#pvn').value=PV.n;
+  try{await page.render({canvasContext:off.getContext('2d'),viewport:vp}).promise}catch(e){if(tok===PV.tok)$('#pvmsg').textContent='Error al dibujar la hoja.';return}
+  if(tok!==PV.tok)return;
+  c.width=off.width;c.height=off.height;c.getContext('2d').drawImage(off,0,0);c.style.width=Math.floor(vp.width/dpr)+'px';c.style.height=Math.floor(vp.height/dpr)+'px';c.hidden=false;
+  if(fx!=null){b.scrollLeft=fx*b.scrollWidth-b.clientWidth/2;b.scrollTop=fy*b.scrollHeight-b.clientHeight/2}else{b.scrollTop=0;b.scrollLeft=0}
+}
+document.addEventListener('keydown',e=>{const v=$('#pdfv');if(!v||v.hidden)return;if(e.key==='Escape')v.querySelector('[data-pv="close"]').click();if(e.key==='ArrowRight'&&e.target.id!=='pvn')v.querySelector('[data-pv="next"]').click();if(e.key==='ArrowLeft'&&e.target.id!=='pvn')v.querySelector('[data-pv="prev"]').click()});
+window.addEventListener('popstate',e=>{const v=$('#pdfv');if(v&&!v.hidden&&!(e.state&&e.state.pv))pvClose()});
+loadCat();
 
 renderRole();
 render();

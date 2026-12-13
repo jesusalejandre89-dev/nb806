@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NB806 · Prueba de almacenamiento</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;padding:14px;background:#0f1720;color:#e6edf3}
+h1{font-size:18px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 6px;color:#8fd3ff}
+.c{background:#17212c;border:1px solid #2a3846;border-radius:10px;padding:12px;margin:10px 0}
+button,label.b{display:inline-block;background:#2b7fd6;color:#fff;border:0;border-radius:8px;padding:10px 14px;margin:4px 4px 4px 0;font-size:15px}
+button.r{background:#b23b3b}button:disabled{opacity:.5}
+input[type=number]{width:90px;padding:8px;font-size:15px}
+.ok{color:#6fdc8c}.ko{color:#ff7b72}.m{color:#9aa7b4;font-size:13px}
+pre{white-space:pre-wrap;background:#0b1118;padding:8px;border-radius:6px;font-size:12.5px;max-height:260px;overflow:auto}
+progress{width:100%;height:16px}
+</style></head><body>
+<h1>Prueba de almacenamiento · NB806</h1>
+<div class="m">Abre esta página en Chrome del móvil, desde la misma dirección que la app. No envía nada a internet.</div>
+
+<div class="c"><h2>1 · Estado</h2><div id="est">…</div>
+<button id="bPers">Pedir almacenamiento persistente</button></div>
+
+<div class="c"><h2>2 · Escritura de prueba</h2>
+<div>Escribe datos de relleno y los relee. <input id="mb" type="number" value="1200" min="50" step="50"> MB</div>
+<button id="bW">Escribir y verificar</button><progress id="pW" value="0" max="1" hidden></progress><div id="rW"></div></div>
+
+<div class="c"><h2>3 · Importar PDF reales</h2>
+<div class="m">Elige la carpeta MASTER 806-807 (si tu Chrome no deja elegir carpeta, usa «Elegir archivos» y selecciona varios).</div>
+<label class="b">Elegir carpeta<input id="fD" type="file" webkitdirectory multiple hidden></label>
+<label class="b">Elegir archivos<input id="fF" type="file" accept="application/pdf,.pdf" multiple hidden></label>
+<progress id="pI" value="0" max="1" hidden></progress><div id="rI"></div></div>
+
+<div class="c"><h2>4 · Lo guardado</h2><div id="lst">…</div>
+<button id="bL">Actualizar</button><button id="bO">Abrir un PDF guardado</button><button class="r" id="bX">Borrar todo</button></div>
+
+<div class="c"><h2>Registro</h2><pre id="log"></pre>
+<div class="m">Cuando termines, cierra Chrome del todo, reinicia el móvil, vuelve a abrir esta página y mira el apartado 4. Haz captura de los apartados 1 y 4 y pásamela.</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const log=t=>{$('log').textContent+=new Date().toLocaleTimeString()+'  '+t+'\n'};
+const MB=x=>(x/1048576).toFixed(0)+' MB',GB=x=>(x/1073741824).toFixed(2)+' GB';
+async function root(){return navigator.storage.getDirectory()}
+async function dir(name){return (await root()).getDirectoryHandle(name,{create:true})}
+
+async function estado(){
+  const h=[];
+  h.push('Navegador: '+navigator.userAgent.replace(/.*(Chrome\/[\d.]+).*/,'$1'));
+  h.push('Instalada como app: '+(matchMedia('(display-mode: standalone)').matches?'<span class=ok>sí</span>':'no (desde pestaña)'));
+  h.push('OPFS: '+(navigator.storage&&navigator.storage.getDirectory?'<span class=ok>disponible</span>':'<span class=ko>NO</span>'));
+  if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();
+    h.push('Usado: <b>'+GB(e.usage)+'</b> · Cuota que concede Chrome: <b>'+GB(e.quota)+'</b>'+(e.quota>1.4e9?' <span class=ok>(suficiente)</span>':' <span class=ko>(justa)</span>'))}
+  const p=navigator.storage.persisted?await navigator.storage.persisted():null;
+  h.push('Persistente: '+(p?'<span class=ok>SÍ, Chrome no lo borrará</span>':'<span class=ko>no todavía</span>'));
+  h.push('Carpeta: '+('webkitdirectory' in document.createElement('input')?'selector de carpeta soportado':'solo archivos'));
+  const mk=localStorage.getItem('nb_prueba_marca');h.push('Marca guardada: '+(mk||'ninguna'));
+  $('est').innerHTML=h.join('<br>');
+}
+$('bPers').onclick=async()=>{const r=await navigator.storage.persist();log('persist() → '+r);estado()};
+
+/* escritura de relleno con verificación */
+$('bW').onclick=async()=>{
+  const n=+$('mb').value||1200,b=$('bW');b.disabled=true;const pr=$('pW');pr.hidden=false;pr.max=n*2;pr.value=0;
+  const t0=performance.now();
+  try{
+    const d=await dir('relleno');const CH=1048576,PER=50;
+    for(let f=0;f*PER<n;f++){
+      const fh=await d.getFileHandle('r'+f+'.bin',{create:true});const w=await fh.createWritable();
+      for(let i=0;i<PER&&f*PER+i<n;i++){const a=new Uint8Array(CH);const v=(f*PER+i)&255;a.fill(v);a[0]=v^0x5a;await w.write(a);pr.value++}
+      await w.close();
+    }
+    log('escritos '+n+' MB en '+((performance.now()-t0)/1000).toFixed(0)+' s');
+    let bad=0;
+    for(let f=0;f*PER<n;f++){
+      const file=await (await d.getFileHandle('r'+f+'.bin')).getFile();
+      for(let i=0;i<PER&&f*PER+i<n;i++){const v=(f*PER+i)&255;const s=new Uint8Array(await file.slice(i*CH,i*CH+16).arrayBuffer());if(s[0]!==(v^0x5a)||s[5]!==v)bad++;pr.value++}
+    }
+    $('rW').innerHTML=bad?'<span class=ko>'+bad+' bloques con error</span>':'<span class=ok>OK: '+n+' MB escritos y releídos</span>';
+    localStorage.setItem('nb_prueba_marca','escritos '+n+' MB el '+new Date().toLocaleString());
+    log('verificación: '+(bad?bad+' errores':'correcta'));
+  }catch(e){$('rW').innerHTML='<span class=ko>Fallo: '+e.name+' – '+e.message+'</span>';log('ERROR '+e.name+' '+e.message)}
+  b.disabled=false;estado();listar();
+};
+
+/* importar PDF reales */
+async function importar(files){
+  files=[...files].filter(f=>/\.pdf$/i.test(f.name));if(!files.length){log('no hay PDF en la selección');return}
+  const tot=files.reduce((s,f)=>s+f.size,0),pr=$('pI');pr.hidden=false;pr.max=tot;pr.value=0;
+  const d=await dir('pdf');const t0=performance.now();let ok=0,err=0;
+  for(const f of files){
+    const nom=(f.webkitRelativePath||f.name).replace(/[\\/]/g,' ¦ ');
+    try{const w=await (await d.getFileHandle(nom,{create:true})).createWritable();await f.stream().pipeTo(w);ok++}
+    catch(e){err++;log('ERROR '+f.name+': '+e.name+' '+e.message)}
+    pr.value+=f.size;$('rI').textContent=ok+' / '+files.length+' · '+MB(pr.value)+' de '+MB(tot);
+  }
+  $('rI').innerHTML=(err?'<span class=ko>':'<span class=ok>')+ok+' PDF importados ('+MB(tot)+') en '+((performance.now()-t0)/1000).toFixed(0)+' s'+(err?', '+err+' con error':'')+'</span>';
+  localStorage.setItem('nb_prueba_marca',ok+' PDF importados el '+new Date().toLocaleString());
+  log('importación: '+ok+' ok, '+err+' errores');estado();listar();
+}
+$('fD').onchange=e=>importar(e.target.files);$('fF').onchange=e=>importar(e.target.files);
+
+async function listar(){
+  let html='',T=0;
+  for(const n of ['relleno','pdf']){let c=0,s=0;try{const d=await (await root()).getDirectoryHandle(n);for await(const [,h] of d.entries()){if(h.kind==='file'){c++;s+=(await h.getFile()).size}}}catch(e){}
+    T+=s;html+=(n==='pdf'?'PDF importados':'Relleno de prueba')+': <b>'+c+'</b> archivos, <b>'+MB(s)+'</b><br>'}
+  $('lst').innerHTML=html+'Total: <b>'+GB(T)+'</b>';
+}
+$('bL').onclick=()=>{estado();listar()};
+$('bO').onclick=async()=>{try{const d=await (await root()).getDirectoryHandle('pdf');for await(const [n,h] of d.entries()){const f=await h.getFile();const t0=performance.now();const b=await f.slice(0,8).arrayBuffer();log('leído '+n+' ('+MB(f.size)+'), cabecera '+new TextDecoder().decode(b).slice(0,5)+' en '+(performance.now()-t0).toFixed(0)+' ms');return}log('no hay PDF guardados')}catch(e){log('no hay PDF guardados')}};
+$('bX').onclick=async()=>{if(!confirm('¿Borrar todo lo guardado por la prueba?'))return;const r=await root();for(const n of ['relleno','pdf'])try{await r.removeEntry(n,{recursive:true})}catch(e){}localStorage.removeItem('nb_prueba_marca');log('borrado');estado();listar()};
+estado();listar();
+</script></body></html>
