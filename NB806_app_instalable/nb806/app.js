@@ -215,8 +215,8 @@ function roomEqs(r){const base=(eqByRoom[r]||[]).filter(k=>!S.ubic[k]||S.ubic[k]
 const pill=p=>p?`<span class="pill ${p[1]}">${esc(p[0])}</span>`:'';
 
 /* ---------- navegación ---------- */
-const TABS=[['decks','Cubiertas'],['equipos','Equipos'],['ias','IAS'],['tests','Pruebas'],['obs','Notas'],['rotulos','Rótulos'],['docs','Docs'],['changes','Cambios']];
-let stack=[{v:'decks'}];
+const TABS=[['equipos','Equipos'],['ias','IAS'],['tests','Pruebas'],['docs','Docs'],['obs','Notas'],['rotulos','Rótulos'],['changes','Cambios']];const BTABS=['equipos','ias','tests','docs'];
+let stack=[{v:'equipos'}];
 const main=$('#main');
 let HIST=true;
 try{history.replaceState({nb806:[...stack]},'')}catch(e){HIST=false}
@@ -243,7 +243,7 @@ document.addEventListener('keydown',e=>{
   if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();back()}
   if(e.key==='Backspace'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){e.preventDefault();back()}
 });
-function tabOf(v){return {decks:'decks',deck:'decks',room:'decks',eq:'decks',cable:'decks',sig:'ias',mod:'ias',cab:'ias',ias:'ias',panels:'equipos',panel:'equipos',equipos:'equipos',entre:'equipos',rotulos:'rotulos',find:'decks',obs:'obs',iol:'ias',iorow:'ias',inst:'equipos',instg:'equipos',ins:'equipos',changes:'changes',tests:'tests',systems:'tests',sys:'tests',sysg:'tests',tanks:'tests',tank:'tests',docs:'docs',dsys:'docs',doc:'docs'}[v]||'decks'}
+function tabOf(v){return {decks:'equipos',deck:'equipos',room:'equipos',eq:'equipos',cable:'equipos',sig:'ias',mod:'ias',cab:'ias',ias:'ias',panels:'equipos',panel:'equipos',equipos:'equipos',entre:'equipos',rotulos:'rotulos',find:'equipos',obs:'obs',iol:'ias',iorow:'ias',inst:'equipos',instg:'equipos',ins:'equipos',changes:'changes',tests:'tests',systems:'tests',sys:'tests',sysg:'tests',tanks:'tests',tank:'tests',docs:'docs',dsys:'docs',doc:'docs'}[v]||'equipos'}
 const ICON={
   back:'<path d="M15 18l-6-6 6-6"/>',
   decks:'<path d="M3 17h18M5 13h14M7 9h10M9 5h6"/>',
@@ -254,17 +254,27 @@ const ICON={
   ias:'<rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M7 10v4M11 10v4M15 10v4"/>',
   changes:'<path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13 7l4 4"/>',
   tests:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l2.8 2.8L16.5 9"/>',
-  docs:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>'};
+  docs:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>'};
 const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 function renderTabs(){
   const cur=tabOf(stack[stack.length-1].v);
   const np=rotPend().length;const badge=(id,n)=>id==='changes'&&n?`<span class="n">${n}</span>`:id==='rotulos'&&np?`<span class="n">${np}</span>`:'';
   const n=Object.keys(S.bajas).length+Object.keys(S.altas).length+S.coments.length+Object.keys(S.venas).length+Object.keys(S.ubic).length;
   $('#tabs').innerHTML=TABS.map(([id,l])=>`<button class="tab" data-tab="${id}" ${cur===id?'aria-current="page"':''}>${l}${badge(id,n)}</button>`).join('');
-  $('#bnav').innerHTML=`<button class="bk" data-back ${stack.length>1?'':'disabled'} aria-label="Volver">${ico('back')}Atrás</button>`+TABS.map(([id,l])=>`<button data-tab="${id}" ${cur===id?'aria-current="page"':''}>${ico(id)}${l}${badge(id,n)}</button>`).join('');
+  const nb=(np?1:0)+(n?1:0);
+  $('#bnav').innerHTML=`<button class="bk" data-back ${stack.length>1?'':'disabled'} aria-label="Volver">${ico('back')}Atrás</button>`+TABS.filter(([id])=>BTABS.includes(id)).map(([id,l])=>`<button data-tab="${id}" ${cur===id?'aria-current="page"':''}>${ico(id)}${l}</button>`).join('')+`<button data-menu aria-label="Menú">${ico('menu')}Menú${nb?'<span class="n">•</span>':''}</button>`;
+  $('#hmenu').innerHTML=ico('menu')+(nb?'<span class="dot"></span>':'');
+  const sub={equipos:[['decks','Cubiertas'],['panels','Cuadros'],['entre','Cables entre equipos'],['inst','Instrumentación'],['tanks','Mímico de tanques']],ias:[['iol','IO list Rev11']],tests:[['systems','Sistemas']]};
+  $('#drawer').innerHTML=`<div class="dhead"><b>NB806</b><button class="hbtn" data-dclose aria-label="Cerrar menú">✕</button></div>`+TABS.map(([id,l])=>`<button class="ditem ${cur===id?'on':''}" data-tab="${id}">${ico(id)}<span>${l}</span>${badge(id,n)}</button>${(sub[id]||[]).map(([v,sl])=>`<button class="ditem sub" data-dgo="${v}">${sl}</button>`).join('')}`).join('');
   $('#hback').hidden=stack.length<2;
 }
-const tabClick=e=>{const b=e.target.closest('[data-tab],[data-back]');if(!b)return;if(b.hasAttribute('data-back'))return back();go({v:b.dataset.tab},true)};
+const tabClick=e=>{if(e.target.closest('[data-menu]'))return openDrawer();const b=e.target.closest('[data-tab],[data-back]');if(!b)return;if(b.hasAttribute('data-back'))return back();go({v:b.dataset.tab},true)};
+function openDrawer(){$('#drawer').hidden=false;$('#dscrim').hidden=false;document.body.classList.add('dopen')}
+function closeDrawer(){$('#drawer').hidden=true;$('#dscrim').hidden=true;document.body.classList.remove('dopen')}
+$('#hmenu').addEventListener('click',openDrawer);$('#dscrim').addEventListener('click',closeDrawer);
+$('#drawer').addEventListener('click',e=>{if(e.target.closest('[data-dclose]'))return closeDrawer();const t=e.target.closest('[data-tab]');if(t){closeDrawer();go({v:t.dataset.tab},true);return}const g=e.target.closest('[data-dgo]');if(g){closeDrawer();const v=g.dataset.dgo;const parent=tabOf(v);go({v:parent},true);go({v,id:''})}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#drawer').hidden)closeDrawer()});
 $('#tabs').addEventListener('click',tabClick);
 $('#bnav').addEventListener('click',tabClick);
 $('#hback').addEventListener('click',back);
@@ -681,6 +691,8 @@ function vEquipos(){
   const all=allInst();const ist=instStats(all);const ek=instEqKeys(all);
   return `<div class="head"><h1>Equipos</h1><div class="sub">Consulta por familias de equipos.</div></div>
   <div class="tiles">
+   <button class="tile" data-go="decks|"><div><div class="lvl">UBICACIÓN</div><div class="nm">Cubiertas</div></div><div class="ct">${Object.keys(roomsByDeck).length} cubiertas · ${Object.keys(D.rooms).length} salas</div></button>
+   <button class="tile" data-go="tanks|"><div><div class="lvl">MÍMICO</div><div class="nm">Tanques y pocetes</div></div><div class="ct">${TK.tanks.length} tanques · ${pocKeys().length} pocetes</div></button>
    <button class="tile" data-go="panels|"><div><div class="lvl">DISTRIBUCIÓN</div><div class="nm">Cuadros</div></div><div class="ct">${ps.length} cuadros · ${nc} circuitos</div></button>
    <button class="tile" data-go="entre||"><div><div class="lvl">BUSCADOR</div><div class="nm">Cables entre equipos</div></div><div class="ct">Elige dos equipos y ve todos los cables que los unen</div></button>
    <button class="tile" data-go="inst|"><div><div class="lvl">LISTA REV2</div><div class="nm">Instrumentación</div></div><div><div class="ct">${INST.length} instrumentos · ${ist.diff+ist.none} a revisar</div>${statBar(eqStats(ek))}</div></button>
@@ -1196,14 +1208,32 @@ let CAT=null,CATDOC={},CATSYS={},CAB2DOC={},EQ2SYS={},IO2DOC={},docF='',docImp=n
 let DSTORE=LS.get('nb806_docs',{});
 const opfs=()=>navigator.storage&&navigator.storage.getDirectory?navigator.storage.getDirectory():Promise.reject(new Error('Este navegador no permite guardar archivos'));
 async function opfsDir(n){return (await opfs()).getDirectoryHandle(n,{create:true})}
-async function opfsWrite(dirName,name,src){const d=await opfsDir(dirName);const fh=await d.getFileHandle(name,{create:true});const w=await fh.createWritable();if(src instanceof Blob)await src.stream().pipeTo(w);else{await w.write(src);await w.close()}}
+async function opfsWrite(dirName,name,src){const d=await opfsDir(dirName);const fh=await d.getFileHandle(name,{create:true});const w=await fh.createWritable();if(src instanceof Blob)await src.stream().pipeTo(w);else if(src&&src.pipeTo)await src.pipeTo(w);else{await w.write(src);await w.close()}}
+/* ZIP (por si el selector de carpetas no funciona): se lee sin descomprimir todo a memoria; admite stored, deflate y zip64 */
+async function zipEntries(file){
+  const tl=Math.min(file.size,65557);const tail=new DataView(await file.slice(file.size-tl).arrayBuffer());let p=-1;
+  for(let i=tl-22;i>=0;i--)if(tail.getUint32(i,true)===0x06054b50){p=i;break}
+  if(p<0)throw new Error(file.name+' no es un ZIP válido');
+  let cnt=tail.getUint16(p+10,true),cdSize=tail.getUint32(p+12,true),cdOff=tail.getUint32(p+16,true);
+  if((cdOff===0xffffffff||cnt===0xffff||cdSize===0xffffffff)&&p>=20&&tail.getUint32(p-20,true)===0x07064b50){
+    const o64=Number(tail.getBigUint64(p-20+8,true));const e=new DataView(await file.slice(o64,o64+56).arrayBuffer());
+    cnt=Number(e.getBigUint64(32,true));cdSize=Number(e.getBigUint64(40,true));cdOff=Number(e.getBigUint64(48,true))}
+  const cd=new DataView(await file.slice(cdOff,cdOff+cdSize).arrayBuffer());const out=[];let q=0;
+  while(q+46<=cd.byteLength&&cd.getUint32(q,true)===0x02014b50){
+    const fl=cd.getUint16(q+8,true),meth=cd.getUint16(q+10,true);let cs=cd.getUint32(q+20,true),us=cd.getUint32(q+24,true);
+    const nl=cd.getUint16(q+28,true),xl=cd.getUint16(q+30,true),cl=cd.getUint16(q+32,true);let lho=cd.getUint32(q+42,true);
+    const nb=new Uint8Array(cd.buffer,cd.byteOffset+q+46,nl);const name=new TextDecoder(fl&0x800?'utf-8':'windows-1252').decode(nb);
+    let x=q+46+nl;const xe=x+xl;while(x+4<=xe){const id=cd.getUint16(x,true),sz=cd.getUint16(x+2,true);if(id===1){let y=x+4;if(us===0xffffffff){us=Number(cd.getBigUint64(y,true));y+=8}if(cs===0xffffffff){cs=Number(cd.getBigUint64(y,true));y+=8}if(lho===0xffffffff){lho=Number(cd.getBigUint64(y,true))}}x+=4+sz}
+    if(!name.endsWith('/'))out.push({name:name.split('/').pop(),rel:name,size:us,stream:async()=>{const h=new DataView(await file.slice(lho,lho+30).arrayBuffer());const st=lho+30+h.getUint16(26,true)+h.getUint16(28,true);const raw=file.slice(st,st+cs);if(meth===0)return raw.stream();if(meth===8)return raw.stream().pipeThrough(new DecompressionStream('deflate-raw'));throw new Error('Compresión no admitida en '+name)}});
+    q+=46+nl+xl+cl}
+  return out}
 async function opfsFile(dirName,name){const d=await opfsDir(dirName);return (await d.getFileHandle(name)).getFile()}
 function setCat(c){
   CAT=c;CATDOC={};CATSYS={};CAB2DOC={};EQ2SYS={};IO2DOC={};
   for(const s of c.sistemas){CATSYS[s.id]=s;for(const k of s.eq||[])(EQ2SYS[k]=EQ2SYS[k]||[]).push(s.id);
     for(const d of s.docs){d.sys=s.id;CATDOC[d.id]=d;for(const t of d.cables||[])(CAB2DOC[t]=CAB2DOC[t]||[]).push(d.id);for(const t of d.io||[])(IO2DOC[t]=IO2DOC[t]||[]).push(d.id)}}
   for(let i=IDX.length-1;i>=0;i--)if(IDX[i].k==='Sistema'||IDX[i].k==='Documento')IDX.splice(i,1);
-  for(const s of c.sistemas)addIdx({k:'Sistema',g:`dsys|${s.id}`,tx:norm([s.id,s.nombre,s.sumin,s.sfi&&('sfi '+s.sfi)].filter(Boolean).join(' ')),t:`${s.num.length===3?s.num+' · ':''}${s.nombre}`,s:`${s.sumin} · ${s.n_docs} documento${s.n_docs===1?'':'s'}${s.sfi?' · SFI '+s.sfi:''}`,w:3},[s.sfi,s.num.length===3?s.num:'']);
+  for(const s of c.sistemas)addIdx({k:'Sistema',g:`dsys|${s.id}`,tx:norm([s.id,s.nombre,s.alias,s.sumin,s.sfi&&('sfi '+s.sfi)].filter(Boolean).join(' ')),t:`${s.num.length===3?s.num+' · ':''}${s.nombre}`,s:`${s.sumin} · ${s.n_docs} documento${s.n_docs===1?'':'s'}`,w:3},[s.sfi,s.num.length===3?s.num:'']);
   for(const d of Object.values(CATDOC)){const s=CATSYS[d.sys];const fn=d.ruta.split('/').pop().replace(/\.pdf$/i,'');
     addIdx({k:'Documento',g:`doc|${d.id}`,tx:norm([d.titulo,d.num,fn,s.nombre,s.sumin,d.tipo].join(' ')),t:d.titulo,s:`${d.num?d.num+(d.rev?' rev '+d.rev:'')+' · ':''}${s.nombre}${d.estado!=='vigente'?' · '+d.estado:''}`,w:d.estado==='vigente'?(d.master?3:2):0},[d.num,fn])}
 }
@@ -1225,21 +1255,22 @@ function vDocs(){
   if(!CAT)return `<div class="head"><h1>Documentación</h1><div class="sub">Masters, esquemas, arrancadores y planos del barco, consultables sin red.</div></div>
    <section class="card"><h2>Primera carga</h2><p>Copia la carpeta <b>MASTER 806-807</b> al móvil (con el archivo <span class="mono">catalogo_806.json</span> que va dentro) y pulsa <b>Importar carpeta</b>. Los PDF se copian a la memoria interna de la app: después puedes borrar la copia de la carpeta del móvil.</p>${impButtons()}<div id="docprog"></div></section>`;
   const st=docStatus();const q=norm(docF);
-  const list=CAT.sistemas.filter(s=>!q||norm([s.id,s.nombre,s.sumin,s.sfi,...s.docs.map(d=>d.titulo+' '+d.num)].join(' ')).includes(q));
+  const list=CAT.sistemas.filter(s=>!q||norm([s.id,s.nombre,s.alias,s.sumin,s.sfi,...s.docs.map(d=>d.titulo+' '+d.num)].join(' ')).includes(q));
   return `<div class="head"><h1>Documentación</h1><div class="sub">${CAT.sistemas.length} sistemas · ${st.tot} documentos · en el móvil ${st.have}/${st.tot} (${fmtMB(st.bytes)}) · catálogo ${esc(CAT.version)}</div></div>
   ${st.have<st.tot?`<div class="banner info">Faltan ${st.tot-st.have} PDF por importar. Puedes importar la carpeta completa otra vez: los que ya están no se vuelven a copiar.</div>`:''}
   <input id="docf" class="filter" placeholder="Filtrar sistemas: lastre, MSB, Uptime, 802, arrancador…" value="${esc(docF)}">
-  <section class="card"><div class="list">${list.map(s=>{const n=sysCount(s);return `<button class="row" data-go="dsys|${esc(s.id)}"><div class="main"><div class="ttl">${s.num.length===3?`<span class="mono">${s.num}</span> · `:''}${esc(s.nombre)}</div><div class="meta">${esc(s.sumin)}${s.sfi?' · SFI '+s.sfi:''} · ${s.n_docs} doc. · ${n===s.n_docs?'✓ en el móvil':n?`${n}/${s.n_docs} en el móvil`:'sin importar'}</div></div>${chev}</button>`}).join('')||'<div class="empty">Ningún sistema coincide.</div>'}</div></section>
+  <section class="card"><div class="list">${list.map(s=>{const n=sysCount(s);return `<button class="row" data-go="dsys|${esc(s.id)}"><div class="main"><div class="ttl">${s.num.length===3?`<span class="mono">${s.num}</span> · `:''}${esc(s.nombre)}</div><div class="meta">${esc(s.sumin)} · ${s.n_docs} doc. · ${n===s.n_docs?'✓ en el móvil':n?`${n}/${s.n_docs} en el móvil`:'sin importar'}</div></div>${chev}</button>`}).join('')||'<div class="empty">Ningún sistema coincide.</div>'}</div></section>
   <section class="card" style="margin-top:12px"><h2>Importar o actualizar</h2><p class="note">Para una revisión nueva: mete el PDF en su carpeta del PC junto con el catálogo actualizado, cópialos al móvil e impórtalos. Solo se copian los archivos nuevos o cambiados.</p>${impButtons()}<div id="docprog"></div>
   ${st.orphan?`<p class="note" style="margin-top:8px">${st.orphan} PDF guardados ya no están en el catálogo (revisiones sustituidas).</p><div class="actions"><button class="btn" data-dact="orphans">Borrar los que sobran</button></div>`:''}
   <div class="actions" style="margin-top:10px"><button class="btn danger" data-dact="wipe">${docDelArm?'Pulsa otra vez para borrar todo':'Borrar documentación del móvil'}</button></div></section>`;
 }
-function impButtons(){return `<div class="actions"><label class="btn pri">Importar carpeta<input type="file" id="dimpdir" webkitdirectory multiple hidden></label><label class="btn">Elegir archivos<input type="file" id="dimpf" multiple accept=".pdf,.json,application/pdf,application/json" hidden></label></div>`}
+function impButtons(){return `<div class="actions"><label class="btn pri">Importar carpeta<input type="file" id="dimpdir" webkitdirectory multiple hidden></label><label class="btn">Importar ZIP o archivos<input type="file" id="dimpf" multiple hidden></label></div>
+ <details class="note" style="margin-top:8px"><summary>Cómo se elige la carpeta en Android</summary><ol style="margin:6px 0 0;padding-left:18px"><li>Pulsa <b>Importar carpeta</b>: se abre el selector en modo carpeta. Los archivos salen en gris o no salen; es normal.</li><li>Entra en <b>MASTER 806-807</b> (sin entrar en sus subcarpetas) y pulsa <b>Usar esta carpeta</b> abajo, y luego <b>Permitir</b>.</li><li>Si tu móvil no deja elegir carpetas: en el PC haz clic derecho en MASTER 806-807 › Enviar a › Carpeta comprimida (zip), copia el ZIP al móvil y usa <b>Importar ZIP o archivos</b>.</li></ol></details>`}
 function vDsys(id){
   const s=CATSYS[id];if(!s)return CAT?'<div class="banner bad">Sistema no encontrado en el catálogo.</div>':vDocs();
   const vig=s.docs.filter(d=>d.estado==='vigente'),old=s.docs.filter(d=>d.estado!=='vigente');
   const eqs=(s.eq||[]).filter(k=>D.eq[k]);const ioN=s.n_io;
-  return `<div class="head"><h1>${esc(s.nombre)}</h1><div class="sub">${s.num.length===3?`<span class="mono">${s.num}</span> · `:''}${esc(s.sumin)}${s.sfi?' · SFI '+s.sfi:''} · carpeta <span class="mono">${esc(s.id)}</span></div></div>
+  return `<div class="head"><h1>${esc(s.nombre)}</h1><div class="sub">${s.num.length===3?`<span class="mono">${s.num}</span> · `:''}${esc(s.sumin)} · ${esc(s.alias||'')}</div></div>
   <section class="card"><h2>Resumen</h2><p style="margin:0">${esc(s.resumen)}</p>
    <div class="chips" style="margin:10px 0 0">${eqs.length?`<span class="chip">${eqs.length} equipos en la cable list</span>`:''}${s.n_cab?`<span class="chip">${s.n_cab} cables</span>`:''}${ioN?`<button class="chipbtn" data-dact="iol|${esc(s.io[0])}">${ioN} señales en la IO list ›</button>`:''}<span class="chip">${s.hojas} hojas</span></div></section>
   <section class="card" style="margin-top:12px"><h2>Documentos vigentes · ${vig.length}</h2><div class="list">${vig.map(d=>docRow(d)).join('')||'<div class="empty">Ninguno.</div>'}</div></section>
@@ -1274,33 +1305,41 @@ function docsCardCab(t){
 }
 /* importación */
 function progress(html){const p=$('#docprog');if(p)p.innerHTML=html}
+const pkey=x=>String(x||'').toLowerCase().replace(/\\/g,'/').replace(/[^a-z0-9\/]/g,'');
 async function importDocs(fileList){
   if(docImp){toast('Ya hay una importación en curso.',true);return}
-  const files=[...fileList];if(!files.length)return;
+  const picked=[...fileList];
+  if(!picked.length){progress(`<div class="banner bad" style="margin-top:10px">No ha llegado ningún archivo. Si estabas en el selector de carpetas, entra en MASTER 806-807 y pulsa «Usar esta carpeta» y «Permitir». Si tu móvil no lo permite, usa el ZIP.</div>`);return}
   docImp={n:0};
   try{
     try{await navigator.storage.persist()}catch(e){}
-    const cf=files.filter(f=>/^catalogo.*\.json$/i.test(f.name)).sort((a,b)=>b.lastModified-a.lastModified)[0];
-    if(cf){const txt=await cf.text();let c;try{c=JSON.parse(txt)}catch(e){throw new Error('El catálogo no es un JSON válido')}
+    let items=[];
+    for(const f of picked){
+      if(/\.zip$/i.test(f.name)){progress(`<div class="note" style="margin-top:10px">Leyendo ${esc(f.name)}…</div>`);items=items.concat(await zipEntries(f))}
+      else items.push({name:f.name,rel:f.webkitRelativePath||'',size:f.size,stream:async()=>f.stream(),file:f});
+    }
+    const pdfs=items.filter(f=>/\.pdf$/i.test(f.name));const cfs=items.filter(f=>/^catalogo.*\.json$/i.test(f.name));
+    progress(`<div class="note" style="margin-top:10px">Recibidos ${picked.length} archivo${picked.length===1?'':'s'}: ${pdfs.length} PDF${cfs.length?' y el catálogo':' (sin catálogo)'}.</div>`);
+    if(cfs.length){const cf=cfs[0];const txt=cf.file?await cf.file.text():await new Response(await cf.stream()).text();let c;try{c=JSON.parse(txt)}catch(e){throw new Error('El catálogo no es un JSON válido')}
       if(!c.sistemas)throw new Error('El archivo '+cf.name+' no es un catálogo de la app');
       await opfsWrite('cat','catalogo.json',txt);setCat(c);}
-    if(!CAT)throw new Error('Falta el catálogo (catalogo_806.json). Inclúyelo en la selección.');
+    if(!CAT)throw new Error('Falta el catálogo (catalogo_806.json). Tiene que estar dentro de la carpeta o del ZIP.');
+    if(!pdfs.length)throw new Error('No ha llegado ningún PDF. Comprueba que eliges la carpeta MASTER 806-807 completa.');
     const byPath={},byNS={},nsCount={};
-    for(const d of Object.values(CATDOC)){byPath[d.ruta.toLowerCase()]=d;const fn=d.ruta.split('/').pop().toLowerCase();nsCount[fn]=(nsCount[fn]||0)+1;byNS[fn]=d}
-    const pdfs=files.filter(f=>/\.pdf$/i.test(f.name));
-    let ok=0,skip=0,nomatch=0,err=0,bytes=0;const total=pdfs.reduce((a,f)=>a+f.size,0);const t0=Date.now();
+    for(const d of Object.values(CATDOC)){byPath[pkey(d.ruta)]=d;const fn=pkey(d.ruta.split('/').pop());nsCount[fn]=(nsCount[fn]||0)+1;byNS[fn]=d}
+    let ok=0,skip=0,nomatch=0,err=0,bytes=0;const total=pdfs.reduce((a,f)=>a+f.size,0);const t0=Date.now();const miss=[];
     for(const f of pdfs){
-      const rp=(f.webkitRelativePath||'').toLowerCase().split('/');let d=null;
+      const rp=pkey(f.rel).split('/');let d=null;
       for(let i=0;i<rp.length-1&&!d;i++)d=byPath[rp.slice(i).join('/')];
-      if(!d){const fn=f.name.toLowerCase();if(nsCount[fn]===1)d=byNS[fn]}
-      if(!d){nomatch++;bytes+=f.size;continue}
+      if(!d){const fn=pkey(f.name);if(nsCount[fn]===1)d=byNS[fn]}
+      if(!d){nomatch++;bytes+=f.size;if(miss.length<5)miss.push(f.rel||f.name);continue}
       if(DSTORE[d.id]===f.size){skip++;bytes+=f.size;continue}
-      try{await opfsWrite('docs',d.id+'.pdf',f);DSTORE[d.id]=f.size;LS.set('nb806_docs',DSTORE);ok++}catch(e){err++;docImp.last=e.message}
+      try{try{await opfsWrite('docs',d.id+'.pdf',await f.stream())}catch(e1){if(!f.file)throw e1;await opfsWrite('docs',d.id+'.pdf',new Uint8Array(await f.file.arrayBuffer()))}DSTORE[d.id]=f.size;LS.set('nb806_docs',DSTORE);ok++}catch(e){err++;docImp.last=(f.name+': '+e.message)}
       bytes+=f.size;
       progress(`<div class="note" style="margin-top:10px">Copiando ${ok+skip+nomatch+err} de ${pdfs.length} · ${fmtMB(bytes)} de ${fmtMB(total)}</div><progress value="${bytes}" max="${total}" style="width:100%"></progress>`);
     }
     LS.set('nb806_docs',DSTORE);
-    const msg=`${ok} PDF copiados${skip?`, ${skip} ya estaban`:''}${nomatch?`, ${nomatch} no están en el catálogo`:''}${err?`, ${err} con error (${esc(docImp.last||'')})`:''} · ${Math.round((Date.now()-t0)/1000)} s`;
+    const msg=`${ok} PDF copiados${skip?`, ${skip} ya estaban`:''}${nomatch?`, ${nomatch} no están en el catálogo (p. ej. ${miss.map(esc).join('; ')})`:''}${err?`, ${err} con error (${esc(docImp.last||'')})`:''} · ${Math.round((Date.now()-t0)/1000)} s`;
     docImp=null;render();progress(`<div class="banner ${err?'bad':'info'}" style="margin-top:10px">${msg}</div>`);toast(err?'Importación con errores':'Documentación importada',!!err);
   }catch(e){docImp=null;render();progress(`<div class="banner bad" style="margin-top:10px">${esc(e.message)}</div>`)}
 }
